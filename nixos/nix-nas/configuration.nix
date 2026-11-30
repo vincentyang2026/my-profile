@@ -129,7 +129,7 @@
     serviceConfig = {
       Type = "oneshot";
       User = "yang";
-      ExecStart = "${pkgs.rsync}/bin/rsync -a --delete -e '${pkgs.openssh}/bin/ssh -o StrictHostKeyChecking=accept-new' yang2026@10.10.10.2:/home/yang2026/obsidian-vault/ /mnt/nas/obsidian-vault/";
+      ExecStart = "${pkgs.rsync}/bin/rsync -a --delete -e '${pkgs.openssh}/bin/ssh -o StrictHostKeyChecking=accept-new' yang@10.10.10.2:/home/yang/obsidian-vault/ /mnt/nas/obsidian-vault/";
     };
   };
   systemd.timers.obsidian-pull = {
