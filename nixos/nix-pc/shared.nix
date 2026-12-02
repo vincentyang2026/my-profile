@@ -24,10 +24,15 @@
     enable = true;
     nssmdns4 = true;
     openFirewall = true;
-    publish = {
-      enable = true;
-      addresses = true;
-      workstation = true;
+    #publish = {
+    #  enable = true;
+    #  addresses = true;
+    #  workstation = true;
+    #};
+    settings.publish = {
+      "disable-publishing" = false;
+      publish-addresses = true;
+      publish-workstation = true;
     };
   };
 
@@ -83,9 +88,9 @@
   fonts.packages = with pkgs; [
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
-    source-han-sans #思源思体
-    source-han-serif #思源宋体
-    lxgw-wenkai     #霞鹜文楷
+    source-han-sans # 思源思体
+    source-han-serif # 思源宋体
+    lxgw-wenkai # 霞鹜文楷
     noto-fonts-color-emoji
   ];
 
@@ -142,9 +147,9 @@
     # ark/engrampa/file-roller/peazip，xarchiver/file-roller 方案要么不支持要么多拖 943MB 依赖。
     # 压缩/解压改由 uca.xml 自定义动作承担（zip-here 压缩 + unar 解压），零额外依赖。
   ];
-  services.gvfs.enable = true;     # 回收站、挂载集成（Thunar 依赖）
-  services.tumbler.enable = true;  # 缩略图服务
-  services.udisks2.enable = true;  # 磁盘/U 盘挂载后端
+  services.gvfs.enable = true; # 回收站、挂载集成（Thunar 依赖）
+  services.tumbler.enable = true; # 缩略图服务
+  services.udisks2.enable = true; # 磁盘/U 盘挂载后端
 
   ############ Noctalia 功能依赖（wifi/蓝牙/电池/电源插件） ############
   services.upower.enable = true;
@@ -166,19 +171,19 @@
   #};
 
   ############ Docker（daemon + 国内镜像加速 + 每周自动清理） ############
-#  virtualisation.docker = {
- #   enable = true;
- #   autoPrune = {
- #     enable = true;
- #     dates = "weekly";
- #     flags = [ "--all" ];
+  #  virtualisation.docker = {
+  #   enable = true;
+  #   autoPrune = {
+  #     enable = true;
+  #     dates = "weekly";
+  #     flags = [ "--all" ];
   #  };
   #  daemon.settings = {
-   #   registry-mirrors = [
-    #    "https://docker.m.daocloud.io"
-    #    "https://docker.1ms.run"
-    #  ];
-    #};
+  #   registry-mirrors = [
+  #    "https://docker.m.daocloud.io"
+  #    "https://docker.1ms.run"
+  #  ];
+  #};
   #};
 
   ############ Flake 支持（Noctalia 需要用到） ############

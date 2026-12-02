@@ -8,8 +8,11 @@
   description = "wu/desktop/ibm: NixOS + niri + noctalia + fcitx5/rime-wubi";
 
   inputs = {
-    nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.05/nixexprs.tar.xz";
-    home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz";
+    # nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.05/nixexprs.tar.xz";
+    # home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz";
+    #
+    nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst";
+    home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # 仅用于个别新包（当前：noctalia、wpsoffice-cn、obsidian、opencode、desktop 的 ollama；wechat 已切独立钉死源）
     nixpkgs-unstable.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz";
@@ -27,7 +30,16 @@
     pi.inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, nixpkgs-wechat, home-manager, noctalia-greeter, pi }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      nixpkgs-unstable,
+      nixpkgs-wechat,
+      home-manager,
+      noctalia-greeter,
+      pi,
+    }:
     let
       system = "x86_64-linux";
       # pi coding agent 包（official flake stable 分支），经 specialArgs 下发三机可用
@@ -46,22 +58,24 @@
       # 三台桌面机共用的 nixosSystem 构造逻辑。
       # 主机差异只体现在 hostModule 指向的文件；home-manager / greeter / specialArgs
       # 等公共部分只在这里写一次，新增机器时加一行 mkHost 调用即可。
-      mkHost = hostModule: nixpkgs.lib.nixosSystem {
-        system = system;
-        specialArgs = { inherit pkgs-unstable pkgs-wechat pi-pkg; };
-        modules = [
-          hostModule
-          noctalia-greeter.nixosModules.default
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            # 既有用户文件冲突时自动改名保留（.hm-bak 后缀）
-            home-manager.backupFileExtension = "hm-bak";
-            home-manager.users.yang = import ./home.nix;
-          }
-        ];
-      };
+      mkHost =
+        hostModule:
+        nixpkgs.lib.nixosSystem {
+          system = system;
+          specialArgs = { inherit pkgs-unstable pkgs-wechat pi-pkg; };
+          modules = [
+            hostModule
+            noctalia-greeter.nixosModules.default
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              # 既有用户文件冲突时自动改名保留（.hm-bak 后缀）
+              home-manager.backupFileExtension = "hm-bak";
+              home-manager.users.yang = import ./home.nix;
+            }
+          ];
+        };
     in
     {
       nixosConfigurations = {
