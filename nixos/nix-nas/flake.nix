@@ -6,9 +6,9 @@
   description = "nas: NixOS headless NAS (NFS server + docker)";
 
   inputs = {
-    nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.05/nixexprs.tar.xz";
+    #nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.05/nixexprs.tar.xz";
     # 26.11 发布后换为：
-    # nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.xz";
+    nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst";
   };
 
   outputs = { self, nixpkgs }: {
