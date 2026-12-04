@@ -1,4 +1,9 @@
-{ config, pkgs, pkgs-unstable, ... }:
+{
+  config,
+  pkgs,
+  pkgs-unstable,
+  ...
+}:
 {
   imports = [
     ./desktop-hardware-configuration.nix # 安装环境 nixos-generate-config 生成后补入（勿手抄）
@@ -114,7 +119,7 @@
   # 注意：目标必须写广播 10.10.10.255，不能写 10.10.10.1 —— NAS 睡眠时 ARP 无法解析，
   # 单播魔术包会被内核丢弃（曾因此开机唤醒失效，2026-11-28 复盘）。
   # 仅 desktop 配置此项（wu 不参与唤醒）。etherwake 需 root 权限，服务以 root 跑即可。
-  environment.systemPackages =  [ pkgs.wakeonlan ];
+  environment.systemPackages = [ pkgs.wakeonlan ];
   systemd.services.wake-nas = {
     description = "Send WOL magic packet to NAS at boot";
     wantedBy = [ "multi-user.target" ];

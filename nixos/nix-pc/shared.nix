@@ -195,11 +195,31 @@
   # 允许安装专有软件（如 wechat）
   nixpkgs.config.allowUnfree = true;
 
-  ############ Nix gc 与国内镜像加速二进制缓存 ############
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 7d";
+  ############ Nix gc :############
+  #nix.gc = {
+  # automatic = true;
+  # dates = "weekly";
+  # options = "--delete-older-than 14d";
+  #};
+  #
+  ############ 按数量保留最近 3 个系统代并 GC ############
+  systemd.services.nix-gc-generations = {
+    description = "Keep only the last 3 system generations, then GC";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "nix-gc-gens" ''
+        ${pkgs.nix}/bin/nix-env -p /nix/var/nix/profiles/system --delete-generations +3
+        ${pkgs.nix}/bin/nix-collect-garbage
+      '';
+    };
+  };
+  systemd.timers.nix-gc-generations = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "weekly";
+      Persistent = true; # 关机错过的话，开机补跑
+      RandomizedDelaySec = "1h";
+    };
   };
   # SJTU / USTC 镜像与官方缓存使用相同签名，默认受信密钥即可
   nix.settings.substituters = [
