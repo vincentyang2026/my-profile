@@ -88,6 +88,7 @@
     git
     btop
     tmux
+    nftables # nft 命令：看 NAT/防火墙规则、消除 dockerd 的 nft 清理警告
   ];
 
   ############ 磁盘挂载 ############

@@ -1,0 +1,92 @@
+# ============================================================================
+# immich 编排（从运行中的容器反推 + 加固，2026-11-28）
+#   对比原 /mnt/photo/immich/docker-compose.yml 的三点改动：
+#     1. 所有宿主路径改绝对路径 => 在任意目录 -f 本文件都正确（原文件必须在 /mnt/photo/immich 下跑）
+#     2. bind 用长语法 + create_host_path: false => sda3 没挂时 docker 直接报错，
+#        不再静默 mkdir 空目录（那就是 11-26 空库事故的根因闸门）
+#     3. redis 补 TZ（原 compose 只给 server/ML 挂了 env_file: .env，pg/redis 因此一直是 UTC）
+#   database 故意不加 TZ：PG 的 timezone GUC 默认吃容器 TZ，一改 now() 变 +08，时间线整体漂移；
+#   日志时区用 ALTER SYSTEM SET log_timezone 单独改。
+#
+# 用法:
+#   docker compose -f ~/mydocker/immich-compose.yaml config --quiet     # 校验
+#   docker compose -f ~/mydocker/immich-compose.yaml up -d               # 启动（会重建 4 容器）
+#   docker compose -f ~/mydocker/immich-compose.yaml ps                 # 状态
+# ============================================================================
+name: immich
+
+services:
+  immich-server:
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:v3
+    restart: always
+    ports:
+      - "2283:2283"
+    environment:
+      TZ: Asia/Shanghai
+      IMMICH_VERSION: v3
+      DB_PASSWORD: postgres
+      DB_USERNAME: postgres
+      DB_DATABASE_NAME: immich
+      UPLOAD_LOCATION: /mnt/photo/immich/library
+      DB_DATA_LOCATION: /mnt/photo/immich/postgres
+    volumes:
+      - type: bind
+        source: /mnt/photo/immich/library
+        target: /data
+        bind:
+          create_host_path: false
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      - redis
+      - database
+
+  immich-machine-learning:
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:v3
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+      IMMICH_VERSION: v3
+      MACHINE_LEARNING_MODEL_REVISION: v2
+      DB_PASSWORD: postgres
+      DB_USERNAME: postgres
+      DB_DATABASE_NAME: immich
+      UPLOAD_LOCATION: /mnt/photo/immich/library
+      DB_DATA_LOCATION: /mnt/photo/immich/postgres
+    volumes:
+      - model-cache:/cache
+
+  redis:
+    container_name: immich_redis
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    restart: always
+    environment:
+      TZ: Asia/Shanghai                 # 本次新增：valkey 日志时间戳 UTC → 北京
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG || exit 1"]
+
+  database:
+    container_name: immich_postgres
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    restart: always
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    volumes:
+      - type: bind
+        source: /mnt/photo/immich/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+
+volumes:
+  model-cache:
+    # 项目名 immich + 键名 model-cache => 实际卷名 immich_model-cache（沿用现有卷）
+
+networks:
+  default:
+    name: immich_default

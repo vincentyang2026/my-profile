@@ -1,0 +1,35 @@
+services:
+  octop:
+    # 1.0.3b8 = harness 1.0.13 + memory 1.0.7：带 checkpoint 自动保留、VACUUM 开关与 octop doctor db。
+    # tag+digest 双锁：tag 便于人读，digest 保证与备份 manifest 的 octop_version/schema 严格对应。
+    # 以后升级只改这一行；升级前先做 Dashboard 全量备份。
+    image: ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b8@sha256:82ebafa7b9ed67a97fa83c76f2fa94668c07062d5a1606f0550ae45f3da338e8
+    container_name: octop
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai              # 旧容器漏配默认 UTC 晚 8 小时，本次修正
+      HOME: /home/yang
+      OCTOP_HOME: /home/yang/.octop  # 必须与备份 manifest 的 home 一致，唯一不能变的量
+      OCTOP_BIND_HOST: 0.0.0.0
+      OCTOP_PORT: "8088"
+      OCTOP_LOG_LEVEL: info
+      # --- checkpoint 体积治理（需 octop-harness >= 1.0.9 才认这些键）---
+      # 2026-11-28 定稿：本机不依赖"中断后续跑"，一律最小保留。
+      # 裁剪只影响"从中间某步分叉重跑"；旧会话在 Dashboard 仍可查看并继续聊——历史文字存 octop.db。
+      OCTOP_CHECKPOINT_RETENTION: "1"              # 保留策略开（代码默认已开）；关停用 "0"
+      OCTOP_CHECKPOINT_KEEP_LAST: "1"              # 每线程只留最新 checkpoint + 重放依赖
+      # 切勿加 OCTOP_CHECKPOINT_KEEP_DAYS：与 KEEP_LAST 是「或」关系，天数窗口会架空 keep_last，等于不裁剪
+      OCTOP_CHECKPOINT_VACUUM: "1"                 # 默认 0！不开则删行也不降盘，只留内部空闲页
+      OCTOP_CHECKPOINT_DURABILITY: "exit"          # 一轮只落 1 个 checkpoint（官方默认）；中途被杀丢当轮
+      OCTOP_CHECKPOINT_BACKUP_BEFORE_PRUNE: "off"  # 不落记忆库裁剪前备份；回退靠 backups/ 全量包 + octop.db 冷备
+      # 别把 DURABILITY 改回 async/sync：超步写会留下悬空 writes 头，head 被判 pending → skip_pending 让该线程被 GC 永久跳过
+    volumes:
+      - /home/yang/.octop:/home/yang/.octop   # 同路径 bind mount，禁止改 named volume
+      - /home/yang/gh-config:/home/yang/.config/gh              # gh 认证（宿主 /home 子卷：不吃 octop clean、不进备份包）
+      - /home/yang/octop-ws/pi_desk:/home/yang/pi_desk          # pi-desk 的 Octop 侧状态（memory.sqlite/checkpoints/acp-sessions）
+      - /home/yang/octop-ws/B5WEHK:/home/yang/B5WEHK            # opencode-desk 同上；新建托管专家需照此加一行
+      - /etc/localtime:/etc/localtime:ro      # glibc 层时区兜底；NixOS 的 symlink docker 会自动解析
+    ports:
+     # - "192.168.3.9:8088:8088"   # LAN（wlan0）
+      #- "10.10.10.1:8088:8088"    # eno1 直连段发布（desktop 10.10.10.2 可达；非 easytier）
+      - "8088:8088"   # 0.0.0.0 全接口：eno1 10.10.10.1 + wlp4s0 192.168.3.9 均可达，不依赖 DHCP 时序
