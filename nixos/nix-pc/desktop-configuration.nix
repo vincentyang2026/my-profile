@@ -128,6 +128,20 @@
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # 2026-12-05 复盘：network-online.target 在 enp131s0 carrier up 之前就达成
+      # （enp131s0 被 NetworkManager 标记为 unmanaged，nm-online -s -q 不等它）。
+      # 此时 wakeonlan 的 sendto() 会成功，但物理链路未 up，帧不会真正上线，
+      # NAS 收不到魔术包。故先等 carrier=1（最多 30 秒）再发。
+      ExecStartPre = "${pkgs.writeShellScript "wait-enp131s0-up" ''
+        for ((i = 0; i < 150; i++)); do
+          if [[ -r /sys/class/net/enp131s0/carrier ]] && read -r carrier < /sys/class/net/enp131s0/carrier && [[ "$carrier" == 1 ]]; then
+            exit 0
+          fi
+          ${pkgs.coreutils}/bin/sleep 0.2
+        done
+        echo "wake-nas: enp131s0 carrier not up after 30s, skip WOL" >&2
+        exit 1
+      ''}";
       ExecStart = "${pkgs.wakeonlan}/bin/wakeonlan -i 10.10.10.255 -p 9 1c:69:7a:49:52:1c";
       ExecStartPost = "${pkgs.wakeonlan}/bin/wakeonlan -i 10.10.10.255 -p 7 1c:69:7a:49:52:1c";
     };
