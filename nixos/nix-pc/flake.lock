@@ -7,26 +7,46 @@
         ]
       },
       "locked": {
-        "lastModified": 1796067365,
-        "narHash": "sha256-GMsuhRbsixRg99kZt8tELXirgzTHQw5YYjYPiJDjjvE=",
+        "lastModified": 1796442867,
+        "narHash": "sha256-vc76y0ChESUL4pTXJ+PNvgVJLDvauOrU27hgawpK3bQ=",
         "type": "tarball",
-        "url": "https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+        "url": "https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+        "url": "https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+      }
+    },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796418350,
+        "narHash": "sha256-8fSCDJ+CJO0WDLL2DWJpmgWo3XXNoGXAjuxj1AZY77g=",
+        "ref": "cachix",
+        "rev": "793ec86fee62f35a057785e106a3e7b38516ff5d",
+        "revCount": 652,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git"
+      },
+      "original": {
+        "ref": "cachix",
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 315532800,
-        "narHash": "sha256-KeofS8xUvYMTxGo4ueBKQJrxXKbece2h7bXmiAOL+Dw=",
+        "lastModified": 1795761588,
+        "narHash": "sha256-ezVcMHqgm9JpcUJTp2LqhdBJ52vlvU2Xkl9SobPzJFk=",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
         "type": "tarball",
-        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1131287.78cc855faf43/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
-        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
       }
     },
     "nixpkgs-darwin-x64": {
@@ -67,6 +87,18 @@
       "original": {
         "type": "tarball",
         "url": "https://gh-proxy.com/https://github.com/NixOS/nixpkgs/archive/master.tar.gz"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 315532800,
+        "narHash": "sha256-KeofS8xUvYMTxGo4ueBKQJrxXKbece2h7bXmiAOL+Dw=",
+        "type": "tarball",
+        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
       }
     },
     "noctalia-greeter": {
@@ -110,7 +142,8 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs",
+        "luciole": "luciole",
+        "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixpkgs-wechat": "nixpkgs-wechat",
         "noctalia-greeter": "noctalia-greeter",

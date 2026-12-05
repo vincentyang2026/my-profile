@@ -1,8 +1,9 @@
 # wu/desktop/ibm 三台桌面机的 NixOS flake 入口
 # 输入源说明：
 #   - nixpkgs / nixpkgs-unstable：USTC 镜像 tarball，flake.lock 钉住修订号
-#   - home-manager：gh-proxy.com 加速的 github release-26.05 tarball（前缀失效时换 ghfast.top 等可达镜像）
-# 想升级 nixpkgs-unstable 时：如果改回github则改回：“github:nix-community/home-manager/release-26.05";
+#   - home-manager：ghproxy.net 加速的 github release-26.11 tarball（gh-proxy.com 2026-12-05 起缓存损坏返回截断包）
+# 备选链：ghproxy.net -> ghfast.top(超时) -> gh-proxy.net(损坏) -> 直连github(慢但能用)
+# 想升级 nixpkgs-unstable 时：如果改回github则改回：“github:nix-community/home-manager/release-26.11";
 #   cd /etc/nixos && sudo -i nix flake update nixpkgs-unstable && nixos-rebuild switch --flake .#wu
 {
   description = "wu/desktop/ibm: NixOS + niri + noctalia + fcitx5/rime-wubi";
@@ -12,7 +13,7 @@
     # home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz";
     #
     nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst";
-    home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
+    home-manager.url = "tarball+https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # 仅用于个别新包（当前：noctalia、wpsoffice-cn、obsidian、opencode、desktop 的 ollama；wechat 已切独立钉死源）
     nixpkgs-unstable.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz";
@@ -28,6 +29,10 @@
     # 其 nixpkgs-darwin-x64 input 仅 macOS 求值用到，x86_64-linux 不触发下载。
     pi.url = "tarball+https://gh-proxy.com/https://github.com/earendil-works/pi/archive/refs/heads/stable.tar.gz";
     pi.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # Luciole 文件管理器（Noctalia 出品）：走官方 cachix 分支，命中 noctalia.cachix.org 缓存免本地编译。
+    # 注意：不要给 luciole 加 nixpkgs.follows，覆盖 input 会改 derivation 哈希导致缓存失效
+    # 直连 github 下载会超时，故 git 克隆走 gh-proxy 镜像（保留 ref 以命中缓存）
+    luciole.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git?ref=cachix";
   };
 
   outputs =
@@ -39,6 +44,7 @@
       home-manager,
       noctalia-greeter,
       pi,
+      luciole,
     }:
     let
       system = "x86_64-linux";
@@ -62,7 +68,14 @@
         hostModule:
         nixpkgs.lib.nixosSystem {
           system = system;
-          specialArgs = { inherit pkgs-unstable pkgs-wechat pi-pkg; };
+          specialArgs = {
+            inherit
+              pkgs-unstable
+              pkgs-wechat
+              pi-pkg
+              luciole
+              ;
+          };
           modules = [
             hostModule
             noctalia-greeter.nixosModules.default
@@ -72,6 +85,8 @@
               home-manager.useUserPackages = true;
               # 既有用户文件冲突时自动改名保留（.hm-bak 后缀）
               home-manager.backupFileExtension = "hm-bak";
+              # home.nix 是 home-manager 子模块，拿不到 NixOS 的 specialArgs，需单独下发 luciole
+              home-manager.extraSpecialArgs = { inherit luciole; };
               home-manager.users.yang = import ./home.nix;
             }
           ];

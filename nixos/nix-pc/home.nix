@@ -6,7 +6,7 @@
 #   - Thunar 右键「unar 解压到此处」自定义动作（uca.xml，中文零乱码解压）
 # Rime 自己运行时写入的 build/、userdb/、user.yaml 不在此管理，互不冲突。
 # 注意：本文件引用 ./niri/ 相对路径，必须保持在仓库根目录。
-{ pkgs, ... }:
+{ pkgs, luciole, ... }:
 
 # Helix(.desktop) 关联的全部 MIME 类型：文件管理器双击文本/代码文件直接用 Helix 打开。
 # desktopEntries 与 mimeApps 共用此列表；增删类型后需 nixos-rebuild switch 生效。
@@ -37,6 +37,33 @@ in
 
   # 启用 xdg 模块：desktopEntries / mimeApps 依赖此项，否则声明会被静默忽略
   xdg.enable = true;
+
+  # Luciole 文件管理器（Noctalia 出品，Wayland 原生）：
+  # 官方 home 模块会安装程序并把 settings 声明式写到 ~/.config/luciole/config.toml。
+  # GUI「设置」的覆盖值写在 settings.toml 并优先；重置该项即可回到这里的声明值。
+  imports = [ luciole.homeModules.default ];
+
+  programs.luciole = {
+    enable = true;
+    settings = {
+      schema_version = 1;
+      browser = {
+        view_mode = "grid";
+        show_hidden = true;
+        show_preview = true;
+        preview_width = 320;
+        activation_mode = "double_click";
+        typing_mode = "search";
+        drop_action = "menu";
+        sort_by = "name";
+        directories_first = true;
+        terminal_command = "alacritty";
+        thumbnail_policy = "local";
+        confirm_permanent_deletion = true;
+        single_window = false;
+      };
+    };
+  };
 
   home.file.".local/share/fcitx5/rime/default.custom.yaml".text = ''
     patch:
