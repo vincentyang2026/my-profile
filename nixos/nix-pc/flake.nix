@@ -27,7 +27,9 @@
     # pi coding agent（官方 earendil-works/pi，stable 分支）：源码走 gh-proxy 免 SNI；
     # 其自带 nixpkgs 跟随我们的 USTC unstable（rebuild 时不再从 github 拉 nixpkgs tarball）。
     # 其 nixpkgs-darwin-x64 input 仅 macOS 求值用到，x86_64-linux 不触发下载。
-    pi.url = "tarball+https://gh-proxy.com/https://github.com/earendil-works/pi/archive/refs/heads/stable.tar.gz";
+    # gh-proxy 等镜像对 >20MB tarball 会截断（2026-12-06 实测），pi 包 21.7MB，改直连 codeload；
+    # 若直连失效可换回 tarball+https://gh-proxy.com/https://github.com/earendil-works/pi/archive/refs/heads/stable.tar.gz
+    pi.url = "tarball+https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable";
     pi.inputs.nixpkgs.follows = "nixpkgs-unstable";
     # Luciole 文件管理器（Noctalia 出品）：走官方 cachix 分支，命中 noctalia.cachix.org 缓存免本地编译。
     # 注意：不要给 luciole 加 nixpkgs.follows，覆盖 input 会改 derivation 哈希导致缓存失效

@@ -68,7 +68,7 @@
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 315532800,
-        "narHash": "sha256-Nk+eBvdls+yiU9jMbA5oNgWcqnMhd3heBx+e1hha4UI=",
+        "narHash": "sha256-uQzpsz0bX2OFFM/SyUbvl4N3J5nL1sd1f97MCLuWV3M=",
         "type": "tarball",
         "url": "https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz"
       },
@@ -129,14 +129,14 @@
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
-        "lastModified": 1795797299,
-        "narHash": "sha256-EevNAo5UMNFm9PqKnBpShkbzw+qUtSgdmd5K+bY/EGc=",
+        "lastModified": 1796299966,
+        "narHash": "sha256-2ED0qTKjbaIRfHq5Y8Rj72gGQHsTWwtDz3/cT5MwHc0=",
         "type": "tarball",
-        "url": "https://gh-proxy.com/https://github.com/earendil-works/pi/archive/refs/heads/stable.tar.gz"
+        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable"
       },
       "original": {
         "type": "tarball",
-        "url": "https://gh-proxy.com/https://github.com/earendil-works/pi/archive/refs/heads/stable.tar.gz"
+        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable"
       }
     },
     "root": {
