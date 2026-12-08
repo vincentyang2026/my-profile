@@ -8,6 +8,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai              # 旧容器漏配默认 UTC 晚 8 小时，本次修正
+      PATH: "/app/.venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin:/home/yang/.octop/bin"
       HOME: /home/yang
       OCTOP_HOME: /home/yang/.octop  # 必须与备份 manifest 的 home 一致，唯一不能变的量
       OCTOP_BIND_HOST: 0.0.0.0
