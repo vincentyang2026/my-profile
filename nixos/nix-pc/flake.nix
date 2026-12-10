@@ -35,6 +35,12 @@
     # 注意：不要给 luciole 加 nixpkgs.follows，覆盖 input 会改 derivation 哈希导致缓存失效
     # 直连 github 下载会超时，故 git 克隆走 gh-proxy 镜像（保留 ref 以命中缓存）
     luciole.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git?ref=cachix";
+    umbriel.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/umbriel.git?ref=cachix";
+    # Umbriel 合成器（Noctalia 家族 Wayland 合成器，与 niri 并存，Greeter 登录界面可选会话）。
+    # 走官方 cachix 分支命中 noctalia.cachix.org 免本地编译（同 luciole 策略：勿加 nixpkgs.follows，
+    # 覆盖 input 会改 derivation 哈希导致缓存失效）；cachix 分支领先 2026-12-08 的 v1.0.0 tag。
+    # git 克隆走 gh-proxy 镜像（直连 github 超时）。
+
   };
 
   outputs =
@@ -47,6 +53,7 @@
       noctalia-greeter,
       pi,
       luciole,
+      umbriel,
     }:
     let
       system = "x86_64-linux";
@@ -81,6 +88,7 @@
           modules = [
             hostModule
             noctalia-greeter.nixosModules.default
+            umbriel.nixosModules.default
             home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;

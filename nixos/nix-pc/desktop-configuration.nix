@@ -95,20 +95,20 @@
   # 模型目录为服务数据 /var/lib/ollama（换装时把旧 ~/.ollama 整目录 rsync 到 /var/lib/private/ollama/）。
   # 调用方：desk 本机 pi/opencode（127.0.0.1）+ NAS 的 docker octop（10.10.10.1 → 10.10.10.2 直连）。
   # 环境变量继承自 CachyOS 用户级单元，是 8G 显存跑 9B @32k 的调优组合（flash-attn + q8_0 KV），勿随意改。
-  services.ollama = {
-    enable = true;
-    package = pkgs-unstable.ollama-cuda; # 应用层借 unstable，与驱动/内核分层
-    host = "0.0.0.0"; # 127.0.0.1 与 10.10.10.2 同时可达
-    environmentVariables = {
-      OLLAMA_CONTEXT_LENGTH = "32768";
-      OLLAMA_KEEP_ALIVE = "15m";
-      OLLAMA_NUM_PARALLEL = "1";
-      OLLAMA_MAX_LOADED_MODELS = "1";
-      OLLAMA_FLASH_ATTENTION = "1";
-      OLLAMA_KV_CACHE_TYPE = "q8_0";
-      OLLAMA_NOPRUNE = "1";
-    };
-  };
+  #services.ollama = {
+  #  enable = true;
+  #  package = pkgs-unstable.ollama-cuda; # 应用层借 unstable，与驱动/内核分层
+  #  host = "0.0.0.0"; # 127.0.0.1 与 10.10.10.2 同时可达
+  #  environmentVariables = {
+  #    OLLAMA_CONTEXT_LENGTH = "32768";
+  #    OLLAMA_KEEP_ALIVE = "15m";
+  #    OLLAMA_NUM_PARALLEL = "1";
+  #    OLLAMA_MAX_LOADED_MODELS = "1";
+  #    OLLAMA_FLASH_ATTENTION = "1";
+  #    OLLAMA_KV_CACHE_TYPE = "q8_0";
+  #    OLLAMA_NOPRUNE = "1";
+  #  };
+  #};
   # 11434 仅在有线直连口放行（NAS docker octop 的来向）；无线口不暴露。
   # shared.nix 未声明 firewall，NixOS 默认启用防火墙（ssh 由 openssh 模块自动放行），故此处必须显式开。
   networking.firewall.interfaces.enp131s0.allowedTCPPorts = [ 11434 ];

@@ -48,7 +48,7 @@
 
   ############ 桌面：niri ############
   programs.niri.enable = true;
-
+  programs.umbriel.enable = true;
   # 登录管理器：greetd + Noctalia Greeter（官方版式登录界面，风格与桌面 noctalia 一致）
   # 模块自动完成：启用 greetd、创建 greeter 用户与状态目录、AccountsService(头像)、polkit；
   # greeter 包由 noctalia-greeter flake 自带构建（flake.nix 中已加该输入）。

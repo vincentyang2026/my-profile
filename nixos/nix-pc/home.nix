@@ -1,11 +1,11 @@
 # yang 的 home-manager 配置
 # 记家目录内以声明管理的文件；本例：
 #   - default.custom.yaml 启用 schema：wubi_pinyin（五笔拼音混输）+ luna_pinyin（朙月拼音）；方案文件由 fcitx5-rime 自带的 rime-data 提供（26.05+ 含 rime-wubi），无需手动铺设
-#   - niri 会话配置（niri/ 目录）
+#   - niri 会话配置（niri/ 目录）+ umbriel 合成器配置（umbriel/ 目录）
 #   - Helix 编辑器配置 + 文件管理器双击打开文本/代码文件的 MIME 关联
 #   - Thunar 右键「unar 解压到此处」自定义动作（uca.xml，中文零乱码解压）
 # Rime 自己运行时写入的 build/、userdb/、user.yaml 不在此管理，互不冲突。
-# 注意：本文件引用 ./niri/ 相对路径，必须保持在仓库根目录。
+# 注意：本文件引用 ./niri/ ./umbriel/ 相对路径，必须保持在仓库根目录。
 { pkgs, luciole, ... }:
 
 # Helix(.desktop) 关联的全部 MIME 类型：文件管理器双击文本/代码文件直接用 Helix 打开。
@@ -76,6 +76,12 @@ in
   # 源文件位于 /etc/nixos/niri/，修改后需 nixos-rebuild switch 生效
   xdg.configFile."niri/config.kdl".source = ./niri/config.kdl;
   xdg.configFile."niri/noctalia.kdl".source = ./niri/noctalia.kdl;
+
+  # umbriel + noctalia 会话集成：声明 umbriel 合成器配置。
+  # 内容 = umbriel 包自带默认配置 + general.autostart = ["noctalia"]（登录后自动拉起 shell，
+  # 否则报 "noctalia is not running"）。umbriel 支持保存热加载，但声明后文件为只读，
+  # 改配置须改仓库 umbriel/config.toml 后 nixos-rebuild switch 生效。
+  xdg.configFile."umbriel/config.toml".source = ./umbriel/config.toml;
 
   # Thunar「在此处打开终端」的首选终端设置。
   # 系统未装 xfce4-settings，exo 4.20 走回退模式：
