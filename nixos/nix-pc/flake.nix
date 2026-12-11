@@ -12,11 +12,11 @@
     # nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.05/nixexprs.tar.xz";
     # home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz";
     #
-    nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs.url = "tarball+https://releases.nixos.org/nixos/26.11/nixos-26.11.838.ddb397fda8b2/nixexprs.tar.zst";
     home-manager.url = "tarball+https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # 仅用于个别新包（当前：noctalia、wpsoffice-cn、obsidian、opencode、desktop 的 ollama；wechat 已切独立钉死源）
-    nixpkgs-unstable.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz";
+    nixpkgs-unstable.url = "tarball+https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
     # wechat 专用：钉死修订（其钉定的安装包指纹与腾讯 CDN 现挂内容一致，可 CDN 直拉；
     # 不随 nixpkgs-unstable 更新，避免 wechat 堵住整次 switch）
     nixpkgs-wechat.url = "tarball+https://gh-proxy.com/https://github.com/NixOS/nixpkgs/archive/master.tar.gz";

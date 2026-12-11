@@ -195,6 +195,12 @@
   # 允许安装专有软件（如 wechat）
   nixpkgs.config.allowUnfree = true;
 
+  ############ 防 rebuild 炸：GC 不删构建依赖（含 flake input 源码） ############
+  # 没有这两项时，nix-gc-generations 一跑就把 input 源码 GC 掉，下次求值被迫重下；
+  # 若该 input 是滚动 URL，重下的内容已变 → narHash mismatch（2026-12-05/10/11 三次炸）。
+  nix.settings.keep-outputs = true;
+  nix.settings.keep-derivations = true;
+
   ############ Nix gc :############
   #nix.gc = {
   # automatic = true;
