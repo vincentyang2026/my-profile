@@ -1,0 +1,144 @@
+{
+  "nodes": {
+    "home-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796531802,
+        "narHash": "sha256-+nReW9+RcOIYXKHUa+m5IqMbUGK+EZjpd1BUzhmW5b4=",
+        "type": "tarball",
+        "url": "https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+      }
+    },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796418350,
+        "narHash": "sha256-8fSCDJ+CJO0WDLL2DWJpmgWo3XXNoGXAjuxj1AZY77g=",
+        "ref": "cachix",
+        "rev": "793ec86fee62f35a057785e106a3e7b38516ff5d",
+        "revCount": 652,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git"
+      },
+      "original": {
+        "ref": "cachix",
+        "rev": "793ec86fee62f35a057785e106a3e7b38516ff5d",
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-ezVcMHqgm9JpcUJTp2LqhdBJ52vlvU2Xkl9SobPzJFk=",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1131287.78cc855faf43/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs-darwin-x64": {
+      "locked": {
+        "lastModified": 1788334797,
+        "narHash": "sha256-nskSa8kDimM7F0VFSP8IdoSNo4G0vKzOtxwvOFpoGDI=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c19db427a1fdfc7591c0b0baeb4665dcef2c61da",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable": {
+      "locked": {
+        "lastModified": 315532800,
+        "narHash": "sha256-wy405DRaPEGhNwaBtRLZQCSsyqvfelMXIAlUyd0pJ8w=",
+        "type": "tarball",
+        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 315532800,
+        "narHash": "sha256-kTFKIqEYYC5XSV9vsMic8DpG/0cu+c0KPrglSt/AA0E=",
+        "type": "tarball",
+        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+      }
+    },
+    "noctalia-greeter": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796575253,
+        "narHash": "sha256-iGC2C2JmUKnvoFNeX9Wsd6p+sx82vVN4kK+ymfNYetQ=",
+        "owner": "noctalia-dev",
+        "repo": "noctalia-greeter",
+        "rev": "0561e79ee702c628e4facb1b510c8b851da4ca4b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "noctalia-greeter",
+        "type": "github"
+      }
+    },
+    "pi": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
+      },
+      "locked": {
+        "lastModified": 1796299966,
+        "narHash": "sha256-2ED0qTKjbaIRfHq5Y8Rj72gGQHsTWwtDz3/cT5MwHc0=",
+        "type": "tarball",
+        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable"
+      }
+    },
+    "root": {
+      "inputs": {
+        "home-manager": "home-manager",
+        "luciole": "luciole",
+        "nixpkgs": "nixpkgs_2",
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "noctalia-greeter": "noctalia-greeter",
+        "pi": "pi"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
