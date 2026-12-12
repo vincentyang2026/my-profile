@@ -1,0 +1,207 @@
+# Umbriel 合成器配置（Noctalia 家族）
+# 完整参考：https://docs.noctalia.dev/umbriel/
+# 官方完整示例：https://github.com/noctalia-dev/umbriel/blob/cachix/examples/config.toml
+# 由 home.nix 部署（xdg.configFile），改动实时热加载；autostart 仅在合成器启动时生效。
+
+# ==============================================================================
+# 布局：滚动模式。新窗口列宽默认“应用自选”（不是半屏），这里钉成 niri 的默认体验：
+# 新列 = 半屏（两窗对半分）。其它可选：center_underfull_strip（列窄于屏幕时居中）、
+# center_focused（焦点列居中：never/always/on_overflow）等，见 docs/user/layout-scrolling.md
+[layout.scrolling]
+default_extent_fraction = 0.5
+
+# 热角：鼠标停在左上角唤起总览（同 niri 的左上热角；任意非修饰键/移动退出）。
+# 注意：焦点窗口全屏或启动器等独占键盘层弹出时热角失效（与 niri 行为一致）。
+[hot_corners.top_left]
+enabled = true
+delay_ms = 500
+action = "overview-open"
+
+# 标题栏：未表态装饰的应用（alacritty/wps 等）显示，自绘 CSD 的应用（浏览器等）不受干扰。
+# 配色由 noctalia 自动提供（~/.config/umbriel/noctalia.toml 的 [colors.title_bar]）
+[appearance.title_bar]
+mode = "on"
+
+[general]
+# 拉起 Noctalia 桌面壳（对应 niri 会话里 niri/config.kdl 的 spawn-at-startup "noctalia"）
+autostart = ["noctalia"]
+# 登录时自动弹出快捷键速查表（熟悉后可改回 false）
+show_cheatsheet = true
+
+# ==============================================================================
+# 键位：从 niri/config.kdl 的 binds 逐条迁移（2026-12-10），保持肌肉记忆一致。
+# 动作名差异：column→column/window、monitor→output、focus-workspace-down→workspace-next、
+#             preset-column-width→primary-extent、power-off-monitors→dpms-off、quit→session-quit
+# 无直接对应的 niri 动作：expand-column-to-available-width、center-visible-columns、
+#             reset-window-height（用 secondary-extent 循环代替）、expel（用 consume-or-expel 代替）
+# 截图三键改由 noctalia 提供（umbriel 无原生 screenshot 动作）。
+[keybinds]
+
+# ---- 速查表（niri 的 show-hotkey-overlay 对应物） ----
+"Mod+Slash" = "cheatsheet-toggle"
+"Mod+Shift+Slash" = "cheatsheet-toggle"
+
+# ---- 应用启动 ----
+"Mod+T" = "spawn alacritty"
+"Mod+B" = "spawn firefox"
+"Mod+Space" = "spawn noctalia msg panel-toggle launcher"
+"Mod+D" = "spawn fuzzel"
+"Super+Alt+L" = "spawn swaylock"
+"Mod+Shift+Escape" = "spawn noctalia msg panel-toggle session"
+"Super+Alt+S" = { action = "spawn pkill orca || exec orca", allow_when_locked = true }
+"Mod+F" = "spawn thunar"
+"Mod+W" = "spawn wechat"
+
+# ---- 音量/媒体/亮度：经 noctalia IPC 路由（按键弹 Noctalia OSD，官方文档推荐写法） ----
+# 好处：OSD 视觉反馈 + 锁屏一致 + 多屏亮度作用于当前屏；代价：依赖 noctalia 壳存活。
+# mic 走壳的 mic-mute（不再需要 wpctl/playerctl/brightnessctl）。
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up 10", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down 10", allow_when_locked = true }
+
+# ---- 总览/关窗（niri repeat=false 对应物） ----
+"Mod+O" = { action = "overview-toggle", repeat = false }   # 同热角的窗口总览
+"Mod+Q" = { action = "window-close", repeat = false }
+
+# ---- 焦点 ----
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-down"
+"Mod+Up" = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+
+# ---- 移动列/窗口 ----
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+L" = "column-move-right"
+
+# ---- 列首/列尾 ----
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# ---- 显示器（niri 的 monitor → umbriel 的 output） ----
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+"Mod+Shift+Ctrl+Left" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+Down" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+Up" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+Right" = "column-move-to-output-right"
+"Mod+Shift+Ctrl+H" = "column-move-to-output-left"
+"Mod+Shift+Ctrl+J" = "column-move-to-output-down"
+"Mod+Shift+Ctrl+K" = "column-move-to-output-up"
+"Mod+Shift+Ctrl+L" = "column-move-to-output-right"
+
+# ---- 工作区 ----
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+Ctrl+Page_Down" = "column-move-to-workspace-next"
+"Mod+Ctrl+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+"Mod+Shift+Page_Down" = "workspace-move-down"
+"Mod+Shift+Page_Up" = "workspace-move-up"
+"Mod+Shift+U" = "workspace-move-down"
+"Mod+Shift+I" = "workspace-move-up"
+
+# ---- 滚轮切工作区/列（niri 的 cooldown-ms=150 无对应，滚轮敏感可删除这几行） ----
+"Mod+WheelDown" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+Ctrl+WheelDown" = "column-move-to-workspace-next"
+"Mod+Ctrl+WheelUp" = "column-move-to-workspace-previous"
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# ---- 数字键工作区（umbriel 裸数字是名字，必须用 --index） ----
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+
+# ---- 列内收纳/弹出（滚动布局语义） ----
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-from-right"
+"Mod+Period" = "window-consume-or-expel-right"
+
+# ---- 宽度/高度（niri 的 preset-column-width → primary-extent 循环） ----
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Ctrl+Shift+R" = "window-cycle-secondary-extent"
+"Mod+Ctrl+R" = "window-cycle-secondary-extent-back"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent 0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent 0.1"
+
+# ---- 全屏/最大化/居中/浮动 ----
+"Mod+Shift+F" = "window-toggle-fullscreen"
+"Mod+M" = "window-toggle-maximize-to-edges"
+"Mod+C" = "column-center"
+"Mod+V" = "window-toggle-floating"
+"Mod+Shift+V" = "window-focus-switch-floating"
+
+# ---- 截图四连键（noctalia 提供；Print 系对应 niri 的 screenshot，Shift+Print 一键冻结+标注） ----
+"Print" = "spawn noctalia msg screenshot-region"
+"Ctrl+Print" = "spawn noctalia msg screenshot-fullscreen"
+"Alt+Print" = "spawn noctalia msg screenshot-window"
+"Shift+Print" = "spawn noctalia msg screenshot-annotate"
+
+# ---- 快捷键抑制逃逸/退出/熄屏 ----
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Shift+E" = "session-quit"
+"Ctrl+Alt+Delete" = "session-quit"
+"Mod+Shift+P" = "dpms-off"

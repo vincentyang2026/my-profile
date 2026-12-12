@@ -77,6 +77,10 @@ in
   xdg.configFile."niri/config.kdl".source = ./niri/config.kdl;
   xdg.configFile."niri/noctalia.kdl".source = ./niri/noctalia.kdl;
 
+  # umbriel + noctalia 会话集成：壳由 umbriel 的 [general].autostart 拉起
+  # （对应 niri 侧的 spawn-at-startup；noctalia 包本身不带 systemd 用户单元）
+  xdg.configFile."umbriel/config.toml".source = ./umbriel/config.toml;
+
   # Thunar「在此处打开终端」的首选终端设置。
   # 系统未装 xfce4-settings，exo 4.20 走回退模式：
   # TerminalEmulator 的值按 PATH 中的可执行程序名查找，故写二进制名而非 .desktop 文件。
