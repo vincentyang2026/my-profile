@@ -3,7 +3,10 @@
 # v1（2026-12-13）：从 wu/desktop/ibm 三机共源平铺结构拆出单机目录，取源改为 git+file。
 #
 # 输入源说明（沿用拆分前的 ibm /etc/nixos/flake.nix，未改动）：
-#   - nixpkgs / nixpkgs-unstable：USTC 镜像 tarball，flake.lock 钉住修订号
+#   - nixpkgs：USTC 镜像 tarball，flake.lock 钉住 narHash
+#   - nixpkgs-unstable：2026-12-13 从 USTC 活分支改 channels.nixos.org（该 URL 会
+#     302 到 releases.nixos.org 带 rev 的不可变快照，并被锁进 lock；USTC 的
+#     nixpkgs-unstable 路径是滚动内容，锁里的 narHash 一旦镜像前进就对不上）
 #   - home-manager：2026-12-13 起改 github: 直连（原来走 ghproxy.net 的
 #     release-26.11 tarball，该 URL 无 rev 会随分支移动，镜像缓存与 lock 里的
 #     narHash 对不上，报 "narHash mismatch" / "Truncated tar archive"。
@@ -23,7 +26,7 @@
     home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # 仅用于个别新包（当前：noctalia、wpsoffice-cn、obsidian、opencode）
-    nixpkgs-unstable.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz";
+    nixpkgs-unstable.url = "tarball+https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
     # Noctalia Greeter（登录界面）：stable 无此包/模块，故用官方项目 flake；
     # 其 nixpkgs 跟随我们的 USTC unstable（wlroots 等构建依赖都在），不新增下载源
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
