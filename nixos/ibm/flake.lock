@@ -7,14 +7,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796531802,
-        "narHash": "sha256-+nReW9+RcOIYXKHUa+m5IqMbUGK+EZjpd1BUzhmW5b4=",
-        "type": "tarball",
-        "url": "https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+        "lastModified": 1797052598,
+        "narHash": "sha256-zybrwawu3muLEEEariE7Jb8cQQV/UyjmL5q3OzTJVmU=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
+        "type": "github"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
+        "owner": "nix-community",
+        "ref": "release-26.11",
+        "repo": "home-manager",
+        "type": "github"
       }
     },
     "luciole": {

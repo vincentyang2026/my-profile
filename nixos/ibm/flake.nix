@@ -4,8 +4,10 @@
 #
 # 输入源说明（沿用拆分前的 ibm /etc/nixos/flake.nix，未改动）：
 #   - nixpkgs / nixpkgs-unstable：USTC 镜像 tarball，flake.lock 钉住修订号
-#   - home-manager：ghproxy.net 加速的 github release-26.11 tarball
-# 备选链：ghproxy.net -> ghfast.top(超时) -> gh-proxy.net(损坏) -> 直连github(慢但能用)
+#   - home-manager：2026-12-13 起改 github: 直连（原来走 ghproxy.net 的
+#     release-26.11 tarball，该 URL 无 rev 会随分支移动，镜像缓存与 lock 里的
+#     narHash 对不上，报 "narHash mismatch" / "Truncated tar archive"。
+#     改 github: 后 nix 把解析到的 rev 写进 lock，URL 变不可变，永不再漂移）
 #
 # 部署（ibm 本机）：
 #   cd ~/my-profile && git pull
@@ -18,7 +20,7 @@
 
   inputs = {
     nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst";
-    home-manager.url = "tarball+https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     # 仅用于个别新包（当前：noctalia、wpsoffice-cn、obsidian、opencode）
     nixpkgs-unstable.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz";
