@@ -1,5 +1,7 @@
 # ibm（192.168.3.12，ThinkPad i5-7200U / 8G / Intel HD 620）单机 NixOS 配置 · 自包含
 # -----------------------------------------------------------------------------
+# v3（2026-12-15）：应用频道归属重排 —— obsidian 回 stable（1.15.1 与 unstable 同版本），
+#   unstable 只留 noctalia / opencode；wechat / wps 本机不装（注释保留，按需解开）。
 # v2（2026-12-13）：原 shared.nix 的多机共享内容整体并入本文件，ibm 目录自此自包含——
 #   以后只改本目录，不再牵动 wu / desktop。shared.nix 同时从仓库删除。
 #   文件名沿用拆分母版（/etc/nixos）的 arrangement：主机段 + 共享段合为一体。
@@ -171,12 +173,17 @@
     libsForQt5.qt5ct # Qt5 平台主题插件（noctalia 生成的 qt5ct 配色）
     qt6Packages.qt6ct # Qt6 平台主题插件（fcitx5-configtool 等 Qt 应用）
 
-    # 借 nixpkgs-unstable（版本新于 26.11 stable）
+    # --- 频道归属（2026-12-15 按「stable 版本相同 = 纯负担」重排，判据同 wu / desktop） ---
+    # 回 stable：版本与 unstable 一致，留在 unstable 只多滚一层 + 多一份 nixpkgs 求值
+    # （8G 内存机上这点开销更明显）。若 stable 落后到不可接受，单包改回 pkgs-unstable.<pkg>。
+    pkgs.obsidian # Obsidian (unfree)，stable 1.15.1 与 unstable 同版本
+    # 留 unstable：stable 无对应 backport，回迁会降级或构建失败
     pkgs-unstable.noctalia
-    pkgs-unstable.obsidian # Obsidian（unfree）
     pkgs-unstable.opencode
-    pi-pkg # pi coding agent（官方 flake earendil-works/pi stable 分支；升级只动 flake.lock 的 pi 节点）
-    # pkgs-unstable.wpsoffice-cn # WPS Office 中文版 (unfree)，按需解开
+    pi-pkg # pi coding agent（官方 flake stable 分支；升级只动 flake.lock 的 pi 节点）
+    # 本机不装，按需解开（两者都已在 stable 主干，不必借 unstable）：
+    # pkgs.wpsoffice-cn # WPS Office 中文版 (unfree)，12.1.2.29183
+    # pkgs.wechat # 微信 Linux 客户端 (unfree)，4.1.13.29，闭包约 500 MiB，8G 机上自行权衡
 
     ############ 压缩/解压 ############
     unar # 解压：自动识别 Windows zip 的 GBK 文件名，零乱码（含 RAR）

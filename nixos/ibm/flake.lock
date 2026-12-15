@@ -9,16 +9,12 @@
       "locked": {
         "lastModified": 1797052598,
         "narHash": "sha256-zybrwawu3muLEEEariE7Jb8cQQV/UyjmL5q3OzTJVmU=",
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://codeload.github.com/nix-community/home-manager/tar.gz/3be7d9ff828ecc71ea5f1228ccaa235e59c510a0"
       },
       "original": {
-        "owner": "nix-community",
-        "ref": "release-26.11",
-        "repo": "home-manager",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://codeload.github.com/nix-community/home-manager/tar.gz/3be7d9ff828ecc71ea5f1228ccaa235e59c510a0"
       }
     },
     "luciole": {
@@ -72,11 +68,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796878850,
-        "narHash": "sha256-qDlAwzbyYrbYm/PIKYPlpLKOV+fi2da5fuK0QT/69SM=",
-        "rev": "aa994752b26810444f71141fd14eb427c0748824",
+        "lastModified": 1797024251,
+        "narHash": "sha256-xAEEzGwcA8fmOi+Ru9FYV3NxOk5dY4TaR9F99weRPB4=",
+        "rev": "5845f98838c97f955775009bea141c8e442b692c",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1139721.aa994752b268/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1140914.5845f98838c9/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -85,14 +81,15 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 315532800,
-        "narHash": "sha256-kTFKIqEYYC5XSV9vsMic8DpG/0cu+c0KPrglSt/AA0E=",
+        "lastModified": 1797125402,
+        "narHash": "sha256-zthlNohAiYfM/EOSXtqqRsLdQXLPrEfDPJIWmUe1lFk=",
+        "rev": "93e159b2eb4521db5e8710e175eec9cbbe4043c5",
         "type": "tarball",
-        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.2421.93e159b2eb45/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://mirrors.ustc.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.zst"
+        "url": "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz"
       }
     },
     "nixpkgs_3": {
@@ -125,6 +122,7 @@
       "original": {
         "owner": "noctalia-dev",
         "repo": "noctalia-greeter",
+        "rev": "0561e79ee702c628e4facb1b510c8b851da4ca4b",
         "type": "github"
       }
     },
@@ -136,14 +134,14 @@
         "nixpkgs-darwin-x64": "nixpkgs-darwin-x64"
       },
       "locked": {
-        "lastModified": 1796299966,
-        "narHash": "sha256-2ED0qTKjbaIRfHq5Y8Rj72gGQHsTWwtDz3/cT5MwHc0=",
+        "lastModified": 1797026322,
+        "narHash": "sha256-ip/MzyjVi29f2MoYCYYPIN3UpeUmAElD2U7D/h5A6KE=",
         "type": "tarball",
-        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable"
+        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/23b38e60d3506a7fefc2b31db65e680f4d7a8350"
       },
       "original": {
         "type": "tarball",
-        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/refs/heads/stable"
+        "url": "https://codeload.github.com/earendil-works/pi/tar.gz/23b38e60d3506a7fefc2b31db65e680f4d7a8350"
       }
     },
     "root": {
@@ -173,6 +171,7 @@
       },
       "original": {
         "ref": "cachix",
+        "rev": "211c436f25cc64b1fd2201e0e9c1118e39f9bb21",
         "type": "git",
         "url": "https://gh-proxy.com/https://github.com/noctalia-dev/umbriel.git"
       }
