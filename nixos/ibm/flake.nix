@@ -48,18 +48,18 @@
     # 判据：stable 版本相同 = 纯负担，回 stable；只有确实缺 backport 才留这里
     nixpkgs-unstable.url = "tarball+https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
     # Noctalia Greeter（登录界面）：带 40 位 rev 的 github: 直取 codeload，不调 API
-    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/0561e79ee702c628e4facb1b510c8b851da4ca4b";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
     noctalia-greeter.inputs.nixpkgs.follows = "nixpkgs-unstable";
     # pi coding agent（官方 stable 分支）：钉 commit = 1.10.0
     pi.url = "tarball+https://codeload.github.com/earendil-works/pi/tar.gz/23b38e60d3506a7fefc2b31db65e680f4d7a8350";
     pi.inputs.nixpkgs.follows = "nixpkgs-unstable";
     # Luciole 文件管理器（Noctalia 出品）：走官方 cachix 分支，命中 noctalia.cachix.org 缓存免编译。
     # 注意：不要给 luciole 加 nixpkgs.follows，覆盖 input 会改 derivation 哈希导致缓存失效。
-    luciole.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git?ref=cachix&rev=793ec86fee62f35a057785e106a3e7b38516ff5d";
+    luciole.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git?ref=cachix";
     # Umbriel 合成器（Noctalia 家族 Wayland 合成器，与 niri 并存，Greeter 可选会话）。
     # 与 wu / desktop 同一 rev（211c436f）。走 gh-proxy git 克隆（直连 github 超时）；
     # 勿加 nixpkgs.follows（同理会掉 cachix 命中）；它自带 nixpkgs 与 xdg-desktop-portal-umbriel。
-    umbriel.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/umbriel.git?ref=cachix&rev=211c436f25cc64b1fd2201e0e9c1118e39f9bb21";
+    umbriel.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/umbriel.git?ref=cachix";
   };
 
   outputs =
