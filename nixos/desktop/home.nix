@@ -30,6 +30,30 @@ let
     "text/x-java" "text/x-ruby" "text/x-php" "text/x-lua"
     "text/x-haskell" "text/x-sql" "application/sql"
   ];
+
+  # WPS 五个桌面项的 Exec 覆盖：改走 wps-satellite（独立 xwayland-satellite），
+  # 其余字段（Name/Comment/MimeType/多语言）原样保留 —— 从包里的 desktop 文件复制后只替 Exec。
+  # 生成目录由下面的 home.file 逐项链接进 ~/.local/share/applications/。
+  # 与 ibm 同构，唯一差异是本机保留 QT_FONT_DPI=128（台式机高 DPI；ibm 笔记本用默认）。
+  wpsDesktopDir = pkgs.runCommandLocal "wps-desktop-overrides" { } ''
+    mkdir -p "$out"
+    mk() {
+      name="$1"; comp="$2"
+      src="${pkgs.wpsoffice-cn}/share/applications/wps-office-$name.desktop"
+      [ -f "$src" ] || { echo "wps desktop 文件缺失: $src" >&2; return 0; }
+      if [ -n "$comp" ]; then
+        line="Exec=env QT_FONT_DPI=128 /home/yang/.local/bin/wps-satellite $comp %U"
+      else
+        line="Exec=env QT_FONT_DPI=128 /home/yang/.local/bin/wps-satellite %U"
+      fi
+      sed -E "s|^Exec=.*|$line|" "$src" > "$out/wps-office-$name.desktop"
+    }
+    mk wps wps
+    mk et et
+    mk wpp wpp
+    mk pdf wpspdf
+    mk prometheus ""
+  '';
 in
 
 {
@@ -71,6 +95,46 @@ in
         - schema: wubi_pinyin
         - schema: luna_pinyin
   '';
+
+  # ===========================================================================
+  # WPS 中文输入修复：独立 xwayland-satellite（2026-12-13 本机实测修复）
+  # ===========================================================================
+  # 根因：umbriel 内置 XWayland 不激活 X11 窗口（_NET_ACTIVE_WINDOW 恒 0x0），
+  #   Qt/X11 应用拿不到激活态 → fcitx5 输入上下文不接管按键 → 中文无候选框、无光标；
+  #   同版本 WPS 在 niri 下正常，证明是合成器 XWayland 策略问题。
+  # 做法：给 WPS 单独起 xwayland-satellite :12，桌面项 Exec 指向下面的启动器。
+  # 2026-12-15 起改为声明式（原先手工放在 ~/.local/bin + ~/.local/share/applications），
+  # 与 ibm 同构；switch 时旧的同名文件会改名为 *.hm-bak 保留。
+  # 回退：删掉本节 + configuration.nix 里的 wpsoffice-cn，即回到裸 Exec。
+  home.file.".local/bin/wps-satellite" = {
+    executable = true;
+    text = ''
+      #!/usr/bin/env bash
+      # WPS 全家桶启动器：走独立 xwayland-satellite :12，绕开 umbriel 内置 XWayland 的焦点策略。
+      # 用法：wps-satellite [wps|et|wpp|wpspdf] [文件...]（缺省 wps）
+      SAT_NUM=12
+      SAT_DISPLAY=:$SAT_NUM
+      if ! [ -S "/tmp/.X11-unix/X$SAT_NUM" ]; then
+        setsid nohup xwayland-satellite "$SAT_DISPLAY" >/tmp/xwayland-satellite-wps.log 2>&1 < /dev/null &
+        for _ in ''$(seq 1 20); do
+          [ -S "/tmp/.X11-unix/X$SAT_NUM" ] && break
+          sleep 0.5
+        done
+      fi
+      case "''${1:-}" in
+        wps|et|wpp|wpspdf) comp="$1"; shift ;;
+        *) comp=wps ;;
+      esac
+      export DISPLAY="$SAT_DISPLAY"
+      exec "$comp" "$@"
+    '';
+  };
+  # 五个桌面项覆盖（Exec 已指向 wps-satellite，其余字段原样）
+  home.file.".local/share/applications/wps-office-wps.desktop".source = "${wpsDesktopDir}/wps-office-wps.desktop";
+  home.file.".local/share/applications/wps-office-et.desktop".source = "${wpsDesktopDir}/wps-office-et.desktop";
+  home.file.".local/share/applications/wps-office-wpp.desktop".source = "${wpsDesktopDir}/wps-office-wpp.desktop";
+  home.file.".local/share/applications/wps-office-pdf.desktop".source = "${wpsDesktopDir}/wps-office-pdf.desktop";
+  home.file.".local/share/applications/wps-office-prometheus.desktop".source = "${wpsDesktopDir}/wps-office-prometheus.desktop";
 
   # niri + noctalia 会话集成：确保 autostart / 启动器绑定 / noctalia.kdl 始终存在
   # 源文件位于 /etc/nixos/niri/，修改后需 nixos-rebuild switch 生效
