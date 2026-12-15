@@ -89,9 +89,10 @@ radius = 3
 # Set to false to ignore their requests by default; window rules can override it.
 # client_requests = true
 
-# Optional title bar with modifier-free dragging and floating frame resizing.
-# [appearance.title_bar]
-# mode = "on" # Follow client decoration preferences.
+# 标题栏：与 ibm/wu 对齐 —— 未自行表态装饰的应用（luciole/alacritty/wps 等）显示服务端栏，
+# 自绘 CSD 的应用（浏览器等）仍用自己的 headerbar。配色由 noctalia 提供（[colors.title_bar]）。
+[appearance.title_bar]
+mode = "on" # Follow client decoration preferences.
 # Use "negotiated" to hide bars on Wayland windows that do not negotiate decorations.
 # Use "forced" to always show bars, or "off" to hide them. Window rules can override this.
 # height = 28
