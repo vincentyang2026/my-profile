@@ -57,6 +57,10 @@
     '';
   };
 
+  # 数据盘没挂上就拒绝启动/导出（/mnt/nas 是 nofail，掉盘时这里会露出根盘上的空目录，
+  # 不拦住的话 desktop 挂上去看到"文件全没了"，谁往里写就落到 btrfs 根盘上）。
+  systemd.services.nfs-server.unitConfig.RequiresMountsFor = "/mnt/nas";
+
   ############ 防火墙（复刻 ufw 语义） ############
   networking.firewall = {
     enable = true;
@@ -108,6 +112,7 @@
       "defaults"
       "nofail"
       "noatime"
+      "errors=remount-ro"
       "x-systemd.device-timeout=10"
     ];
   };
@@ -117,9 +122,11 @@
     fsType = "ext4";
     options = [
       "noatime"
+      "errors=remount-ro"
       "x-systemd.device-timeout=30"
     ];
     # 故意不加 nofail：盘不在就该让启动报错，而不是让 docker 静默造空目录
+    # errors=remount-ro：ext4 默认 errors=continue，坏盘时继续写会把文件系统写烂，改只读至少还能拷数据
   };
   systemd.services.docker = {
     after = [ "mnt-photo.mount" ];
