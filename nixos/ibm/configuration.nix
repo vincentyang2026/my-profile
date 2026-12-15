@@ -181,9 +181,10 @@
     pkgs-unstable.noctalia
     pkgs-unstable.opencode
     pi-pkg # pi coding agent（官方 flake stable 分支；升级只动 flake.lock 的 pi 节点）
-    # 本机不装，按需解开（两者都已在 stable 主干，不必借 unstable）：
-    # pkgs.wpsoffice-cn # WPS Office 中文版 (unfree)，12.1.2.29183
-    # pkgs.wechat # 微信 Linux 客户端 (unfree)，4.1.13.29，闭包约 500 MiB，8G 机上自行权衡
+    # 2026-12-15 本机装：微信 / WPS（都在 stable 主干，不必借 unstable）
+    # 微信闭包约 500 MiB（含 Electron 运行库）；WPS 约 1.2 GiB，本机 /nix 余量 38 G 够用。
+    pkgs.wechat # 微信 Linux 客户端 (unfree)，4.1.13.29
+    pkgs.wpsoffice-cn # WPS Office 中文版 (unfree)，12.1.2.29183；中文输入需 wps-satellite（见 home.nix）
 
     ############ 压缩/解压 ############
     unar # 解压：自动识别 Windows zip 的 GBK 文件名，零乱码（含 RAR）
