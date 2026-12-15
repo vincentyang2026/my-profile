@@ -1,24 +1,36 @@
 # wu（192.168.3.18 笔记本）单机 NixOS flake 入口
 # -----------------------------------------------------------------------------
+# v3（2026-12-15）：本机试点「stable 也走频道指针」+ 应用频道分层
+# -----------------------------------------------------------------------------
 # v2（2026-12-12）：inputs 段与 desktop 整合版（my-profile/nixos/desktop/flake.nix）
 # 逐字节一致；flake.lock 亦整份取自 desktop —— 两机输入源与包版本完全对齐，
 # 排障/二进制缓存可互相对照。
 #
-# 防炸机制（与 desktop 同款）：
-#   - nixpkgs：写死 releases.nixos.org 的 26.11.838 不可变快照 URL，永不滚动；
+# 防炸机制（与 desktop 同为基准，v3 起本机先行）：
+#   - nixpkgs（stable）：v3 起写 channels.nixos.org 指针，首 fetch 被 302 到
+#     releases.nixos.org/nixos/26.11/nixos-26.11.<build>.<rev>/，lock 记 final URL+rev，
+#     不 update 永不前进；v2 的写法是写死 26.11.838 点版本（升级要手抄版本号）；
 #   - nixpkgs-unstable：channels.nixos.org 首次 fetch 被 302 重定向到带 rev 的
 #     不可变快照 URL 并锁进 lock（desktop lock 即 27.05pre1138872.9215894a），
 #     此后 rebuild 永远拉同一份快照；
 #   - 配合 configuration.nix 的 keep-outputs/keep-derivations，input 源码不被 GC。
 #
-# 历史注记：2026-12-10 wu 曾用 gh-proxy archive tarball 拉 home-manager 报
-# narHash mismatch（同 commit 不同字节），当日起改 github: 直连；本次为与 desktop
-# 完全统一改回 ghproxy.net 镜像（从 wu 实测 200 可达）。若镜像再犯字节不稳老毛病，
-# 回退：github:nix-community/home-manager/release-26.11
+# home-manager（v3 二次修正，2026-12-15）：
+#   2026-12-10 wu 用 gh-proxy archive 报 narHash mismatch（同 commit 不同字节）；
+#   12-12 为与 desktop 对齐改回 ghproxy.net，12-15 switch 又复现同一错误 ——
+#   build 以 yang 身份命中旧缓存所以通过，sudo switch 由 root 重新下载即失配。
+#   定论：镜像重打包的 tarball 永远不能进 flake input（字节会变）。三种写法实测后取第三种：
+#     ① ghproxy/gh-proxy 镜像  → 字节不稳，弃
+#     ② github:nix-community/home-manager/release-26.11
+#        → 需调 api.github.com 解析分支，匿名 60 次/小时，2026-12-15 实测 HTTP 403 限流，弃
+#     ③ codeload 直连 + 钉 commit rev（当前写法）→ 不碰 API、内容不可变，narHash 稳定
+#   升级 home-manager：先 `git ls-remote https://github.com/nix-community/home-manager refs/heads/release-26.11`
+#   取新 rev 替换下一行，再 `nix flake update home-manager`（或整份 `nix flake update`）。
 #
-# 想升级 nixpkgs-unstable 时：
-#   cd ~/nixos/wu && nix flake update nixpkgs-unstable && sudo nixos-rebuild switch --flake .#wu
-# （update 会把 unstable 重新解析到当时最新快照并锁进 lock，仍是防炸形态）
+# 升级（v3 起 stable / unstable 都是一条命令）：
+#   cd /etc/nixos && sudo nix flake update nixpkgs          # 或 nixpkgs-unstable
+#   sudo nixos-rebuild switch --flake .#wu
+# （update 把指针重新解析到当时最新快照并锁进 lock，仍是防炸形态）
 {
   description = "wu: NixOS + niri + noctalia + fcitx5/rime-wubi";
 
@@ -26,20 +38,23 @@
     # nixpkgs.url = "tarball+https://mirrors.ustc.edu.cn/nix-channels/nixos-26.05/nixexprs.tar.xz";
     # home-manager.url = "tarball+https://gh-proxy.com/https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz";
     #
-    nixpkgs.url = "tarball+https://releases.nixos.org/nixos/26.11/nixos-26.11.838.ddb397fda8b2/nixexprs.tar.zst";
-    home-manager.url = "tarball+https://ghproxy.net/https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
+    # nixpkgs（stable）：写频道指针，不写点版本（2026-12-15 改）
+    #   指针首次 fetch 被 302 到 releases.nixos.org/nixos/26.11/nixos-26.11.<build>.<rev>/，
+    #   lock 记的是 302 之后的 final URL + rev → 不 update 就永不前进（不会被动漂移），
+    #   升级只需 `nix flake update nixpkgs` 一条，不必手抄版本号。
+    #   应急回退（上游指针不可靠时）：releases.nixos.org/nixos/26.11/nixos-26.11.838.ddb397fda8b2/nixexprs.tar.zst
+    nixpkgs.url = "tarball+https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+    home-manager.url = "tarball+https://codeload.github.com/nix-community/home-manager/tar.gz/3be7d9ff828ecc71ea5f1228ccaa235e59c510a0";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    # 仅用于个别新包（当前：noctalia、wpsoffice-cn、obsidian、opencode、desktop 的 ollama；wechat 已切独立钉死源）
+    # 仅用于 stable 跟不上的包（当前：noctalia、opencode）
+    # 判据：stable 版本相同 = 纯负担，回 stable；只有确实缺 backport 才留这里
     nixpkgs-unstable.url = "tarball+https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
-    # wechat 专用：钉死修订（其钉定的安装包指纹与腾讯 CDN 现挂内容一致，可 CDN 直拉；
-    # 不随 nixpkgs-unstable 更新，避免 wechat 堵住整次 switch）
-    nixpkgs-wechat.url = "tarball+https://gh-proxy.com/https://github.com/NixOS/nixpkgs/archive/master.tar.gz";
-    # Noctalia Greeter（登录界面）：26.05 stable 无此包/模块，故用官方项目 flake；
-    # 其 nixpkgs 跟随我们已有的 USTC unstable（wlroots_0_20 等构建依赖都在），不新增下载源
+    # Noctalia Greeter（登录界面）：26.11 stable 无此包/模块，故用官方项目 flake；
+    # 其 nixpkgs 跟随我们已有的 unstable 指针（wlroots 等构建依赖都在），不新增下载源
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
     noctalia-greeter.inputs.nixpkgs.follows = "nixpkgs-unstable";
-    # pi coding agent（官方 earendil-works/pi，stable 分支）：源码走 gh-proxy 免 SNI；
-    # 其自带 nixpkgs 跟随我们的 USTC unstable（rebuild 时不再从 github 拉 nixpkgs tarball）。
+    # pi coding agent（官方 earendil-works/pi，stable 分支）：源码直连 codeload 免镜像截断；
+    # 其自带 nixpkgs 跟随我们的 unstable 指针（rebuild 时不再从 github 拉 nixpkgs tarball）。
     # 其 nixpkgs-darwin-x64 input 仅 macOS 求值用到，x86_64-linux 不触发下载。
     # gh-proxy 等镜像对 >20MB tarball 会截断（2026-12-06 实测），pi 包 21.7MB，改直连 codeload；
     # 若直连失效可换回 tarball+https://gh-proxy.com/https://github.com/earendil-works/pi/archive/refs/heads/stable.tar.gz
@@ -61,7 +76,6 @@
       self,
       nixpkgs,
       nixpkgs-unstable,
-      nixpkgs-wechat,
       home-manager,
       noctalia-greeter,
       pi,
@@ -72,13 +86,8 @@
       system = "x86_64-linux";
       # pi coding agent 包（official flake stable 分支），经 specialArgs 下发本机可用
       pi-pkg = pi.packages.${system}.default;
-      # 单包借用 unstable 的 pkgs（只给需要新版本的包用）
+      # 单包借用 unstable 的 pkgs（只给 stable 缺 backport 的包用）
       pkgs-unstable = import nixpkgs-unstable {
-        inherit system;
-        config.allowUnfree = true;
-      };
-      # wechat 专用 pkgs（钉死修订 → 哈希永不变化，命中本地 store 或腾讯 CDN 直拉）
-      pkgs-wechat = import nixpkgs-wechat {
         inherit system;
         config.allowUnfree = true;
       };
@@ -88,7 +97,7 @@
         ############ 本机：笔记本 wu ############
         wu = nixpkgs.lib.nixosSystem {
           system = system;
-          specialArgs = { inherit pkgs-unstable pkgs-wechat pi-pkg luciole; };
+          specialArgs = { inherit pkgs-unstable pi-pkg luciole; };
           modules = [
             ./configuration.nix
             noctalia-greeter.nixosModules.default

@@ -22,7 +22,6 @@
   lib,
   pkgs,
   pkgs-unstable,
-  pkgs-wechat,
   pi-pkg,
   ...
 }:
@@ -181,11 +180,15 @@
     libsForQt5.qt5ct # Qt5 平台主题插件：应用 noctalia 生成的 ~/.config/qt5ct/colors 配色
     qt6Packages.qt6ct # Qt6 平台主题插件：应用 ~/.config/qt6ct/colors 配色（fcitx5-configtool 等 Qt 应用）
 
-    # --- 借 nixpkgs-unstable（版本新于 stable 主干） ---
+    # --- 频道归属（2026-12-15 按「stable 版本相同 = 纯负担」重排） ---
+    # 回 stable：版本与 unstable / master 一致，留在 unstable 只会让每次 update 多滚一层，
+    # 且多一份 nixpkgs 求值（内存 4G 的机器上更明显）。若 stable 版本落后到不可接受，
+    # 单包改回 pkgs-unstable.<pkg> 即可，不必动整个 input。
+    pkgs.wechat # 微信 Linux 官方客户端 (unfree)
+    pkgs.wpsoffice-cn # WPS Office 中文版 (unfree)
+    pkgs.obsidian # Obsidian (unfree)
+    # 留 unstable：stable 无对应 backport，回迁会降级或构建失败
     pkgs-unstable.noctalia
-    pkgs-wechat.wechat # 微信 Linux 官方客户端 (unfree)，追踪 master，升级只动本 input
-    pkgs-unstable.wpsoffice-cn # WPS Office 中文版 (unfree)
-    pkgs-unstable.obsidian # Obsidian（unstable 最新版，unfree）
     pkgs-unstable.opencode
     pi-pkg # pi coding agent（官方 flake stable 分支；升级只动 flake.lock 的 pi 节点）
 
@@ -313,6 +316,10 @@
       RandomizedDelaySec = "1h";
     };
   };
+  # 国内镜像只放这里，永不写进 flake.nix 的 input（2026-12-15 固化原则）
+  #   理由：镜像返回 200 直接给文件、不返回 302/rev，lock 只能记 narHash；镜像一 rsync
+  #   内容滚动，hash 永久失配（nix-channels 三次炸的根因）。substituters 只取二进制
+  #   缓存，命中与否都由官方签名 + narHash 校验，不参与 lock，安全。
   # SJTU / USTC 镜像与官方缓存使用相同签名，默认受信密钥即可
   nix.settings.substituters = [
     "https://mirror.tuna.tsinghua.edu.cn/nix-channels/store"
