@@ -123,11 +123,14 @@ in
   # 10.10.10.0/24 的直连路由只随有线静态 IP 产生 → 去往 NAS 的流量（NFS）只走有线，
   # 无线网上永远不存在这条路由；有线断开时挂载失败（nofail），不漂移到无线。
   fileSystems = lib.listToAttrs (
-    map (n: lib.nameValuePair "/mnt/${n}" {
-      device = "10.10.10.1:/mnt/nas/${n}";
-      fsType = "nfs";
-      options = nfsOptions;
-    }) nfsMounts
+    map (
+      n:
+      lib.nameValuePair "/mnt/${n}" {
+        device = "10.10.10.1:/mnt/nas/${n}";
+        fsType = "nfs";
+        options = nfsOptions;
+      }
+    ) nfsMounts
   );
 
   # ===========================================================================
@@ -217,7 +220,7 @@ in
     glib # 提供 gsettings，用于应用 GTK 主题设置
     libsForQt5.qt5ct # Qt5 平台主题插件：应用 noctalia 生成的 ~/.config/qt5ct/colors 配色
     qt6Packages.qt6ct # Qt6 平台主题插件：应用 ~/.config/qt6ct/colors 配色
-
+    llama-cpp-cuda
     # --- 频道归属（2026-12-15 按「stable 版本相同 = 纯负担」重排，与 wu 同判据） ---
     # 回 stable：版本与 unstable / master 一致，留在 unstable 只会让每次 update 多滚一层，
     # 且多一份 nixpkgs 求值。若 stable 版本落后到不可接受，单包改回 pkgs-unstable.<pkg>
