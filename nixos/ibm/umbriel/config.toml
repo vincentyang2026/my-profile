@@ -37,40 +37,54 @@ show_cheatsheet = true
 # 截图三键改由 noctalia 提供（umbriel 无原生 screenshot 动作）。
 [keybinds]
 
-# ---- 速查表（niri 的 show-hotkey-overlay 对应物） ----
-"Mod+Slash" = "cheatsheet-toggle"
+# ---- 与 niri/config.kdl [binds] 1:1 对应（2026-12-10 由 niri 键位迁移）----
+# 语义映射：focus/move-column-* → window-focus-*/column-move-*；monitor → output；
+# set-column-width ±10% → window-modify-primary-extent ±0.10；spawn-sh → spawn。
+# 因无 umbriel 等价动作而未迁移：Mod+Ctrl+R(reset-window-height)、
+# Mod+Ctrl+C(center-visible-columns)、Super+Alt+S(orca 未安装)、滚轮 cooldown-ms。
+
+# Applications and session
 "Mod+Shift+Slash" = "cheatsheet-toggle"
+"Mod+T" = { action = "spawn alacritty", repeat = false }
+"Mod+B" = { action = "spawn firefox", repeat = false }
+"Mod+D" = { action = "spawn fuzzel", repeat = false }
+"Mod+F" = { action = "spawn luciole", repeat = false }
+"Mod+W" = { action = "spawn wechat", repeat = false }
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Shift+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+Shift+E" = "session-quit"
+"Ctrl+Alt+Delete" = "session-quit"
+"Mod+Shift+P" = { action = "dpms-off", repeat = false }
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
-# ---- 应用启动 ----
-"Mod+T" = "spawn alacritty"
-"Mod+B" = "spawn firefox"
-"Mod+Space" = "spawn noctalia msg panel-toggle launcher"
-"Mod+D" = "spawn fuzzel"
-"Super+Alt+L" = "spawn swaylock"
-"Mod+Shift+Escape" = "spawn noctalia msg panel-toggle session"
-"Super+Alt+S" = { action = "spawn pkill orca || exec orca", allow_when_locked = true }
-"Mod+F" = "spawn thunar"
-"Mod+W" = "spawn wechat"
-
-# ---- 音量/媒体/亮度：经 noctalia IPC 路由（按键弹 Noctalia OSD，官方文档推荐写法） ----
-# 好处：OSD 视觉反馈 + 锁屏一致 + 多屏亮度作用于当前屏；代价：依赖 noctalia 壳存活。
-# mic 走壳的 mic-mute（不再需要 wpctl/playerctl/brightnessctl）。
+# Media, volume and brightness keys from any input device, routed through the
+# Noctalia shell so its OSDs show. Safe while the session is locked.
 "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
 "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
 "XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
 "XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
 "XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
-"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true }
-"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
 "XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
-"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up 10", allow_when_locked = true }
-"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down 10", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
 
-# ---- 总览/关窗（niri repeat=false 对应物） ----
-"Mod+O" = { action = "overview-toggle", repeat = false }   # 同热角的窗口总览
+# Screenshots (Noctalia capture with OSD, replaces niri screenshot actions)
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+
+# Overview and window state
+"Mod+O" = { action = "overview-toggle", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
 
-# ---- 焦点 ----
+# Focus
 "Mod+Left" = "window-focus-left"
 "Mod+Down" = "window-focus-down"
 "Mod+Up" = "window-focus-up"
@@ -80,7 +94,7 @@ show_cheatsheet = true
 "Mod+K" = "window-focus-up"
 "Mod+L" = "window-focus-right"
 
-# ---- 移动列/窗口 ----
+# Move window/column (Mod+Ctrl+directions, niri scheme)
 "Mod+Ctrl+Left" = "column-move-left"
 "Mod+Ctrl+Down" = "window-move-down"
 "Mod+Ctrl+Up" = "window-move-up"
@@ -90,13 +104,13 @@ show_cheatsheet = true
 "Mod+Ctrl+K" = "window-move-up"
 "Mod+Ctrl+L" = "column-move-right"
 
-# ---- 列首/列尾 ----
+# First / last
 "Mod+Home" = "column-focus-first"
 "Mod+End" = "column-focus-last"
 "Mod+Ctrl+Home" = "column-move-to-first"
 "Mod+Ctrl+End" = "column-move-to-last"
 
-# ---- 显示器（niri 的 monitor → umbriel 的 output） ----
+# Outputs (niri monitor binds)
 "Mod+Shift+Left" = "output-focus-left"
 "Mod+Shift+Down" = "output-focus-down"
 "Mod+Shift+Up" = "output-focus-up"
@@ -114,7 +128,7 @@ show_cheatsheet = true
 "Mod+Shift+Ctrl+K" = "column-move-to-output-up"
 "Mod+Shift+Ctrl+L" = "column-move-to-output-right"
 
-# ---- 工作区 ----
+# Workspaces: next/previous focus and moves
 "Mod+Page_Down" = "workspace-next"
 "Mod+Page_Up" = "workspace-previous"
 "Mod+U" = "workspace-next"
@@ -128,21 +142,19 @@ show_cheatsheet = true
 "Mod+Shift+U" = "workspace-move-down"
 "Mod+Shift+I" = "workspace-move-up"
 
-# ---- 滚轮切工作区/列（niri 的 cooldown-ms=150 无对应，滚轮敏感可删除这几行） ----
+# Wheel (niri WheelScroll*; cooldown-ms has no umbriel equivalent)
 "Mod+WheelDown" = "workspace-next"
 "Mod+WheelUp" = "workspace-previous"
 "Mod+Ctrl+WheelDown" = "column-move-to-workspace-next"
 "Mod+Ctrl+WheelUp" = "column-move-to-workspace-previous"
 "Mod+WheelRight" = "window-focus-right"
 "Mod+WheelLeft" = "window-focus-left"
-"Mod+Ctrl+WheelRight" = "column-move-right"
-"Mod+Ctrl+WheelLeft" = "column-move-left"
 "Mod+Shift+WheelDown" = "window-focus-right"
 "Mod+Shift+WheelUp" = "window-focus-left"
 "Mod+Ctrl+Shift+WheelDown" = "column-move-right"
 "Mod+Ctrl+Shift+WheelUp" = "column-move-left"
 
-# ---- 数字键工作区（umbriel 裸数字是名字，必须用 --index） ----
+# Numbered workspaces (--index = positional slot; a bare number means a name)
 "Mod+1" = "workspace-switch --index 1"
 "Mod+2" = "workspace-switch --index 2"
 "Mod+3" = "workspace-switch --index 3"
@@ -171,37 +183,21 @@ show_cheatsheet = true
 "Mod+Ctrl+8" = "column-move-to-workspace --index 8"
 "Mod+Ctrl+9" = "column-move-to-workspace --index 9"
 
-# ---- 列内收纳/弹出（滚动布局语义） ----
+# Consume / expel
 "Mod+BracketLeft" = "window-consume-or-expel-left"
 "Mod+BracketRight" = "window-consume-or-expel-right"
-"Mod+Comma" = "window-consume-from-right"
+"Mod+Comma" = "window-consume-left"
 "Mod+Period" = "window-consume-or-expel-right"
 
-# ---- 宽度/高度（niri 的 preset-column-width → primary-extent 循环） ----
+# Width / height
 "Mod+R" = "window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-primary-extent-back"
 "Mod+Ctrl+Shift+R" = "window-cycle-secondary-extent"
-"Mod+Ctrl+R" = "window-cycle-secondary-extent-back"
-"Mod+Minus" = "window-modify-primary-extent -0.1"
-"Mod+Equal" = "window-modify-primary-extent 0.1"
-"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
-"Mod+Shift+Equal" = "window-modify-secondary-extent 0.1"
-
-# ---- 全屏/最大化/居中/浮动 ----
-"Mod+Shift+F" = "window-toggle-fullscreen"
-"Mod+M" = "window-toggle-maximize-to-edges"
+"Mod+Minus" = "window-modify-primary-extent -0.10"
+"Mod+Equal" = "window-modify-primary-extent 0.10"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.10"
+"Mod+Shift+Equal" = "window-modify-secondary-extent 0.10"
+"Mod+Ctrl+F" = "window-set-primary-extent 1.0"
 "Mod+C" = "column-center"
-"Mod+V" = "window-toggle-floating"
-"Mod+Shift+V" = "window-focus-switch-floating"
 
-# ---- 截图四连键（noctalia 提供；Print 系对应 niri 的 screenshot，Shift+Print 一键冻结+标注） ----
-"Print" = "spawn noctalia msg screenshot-region"
-"Ctrl+Print" = "spawn noctalia msg screenshot-fullscreen"
-"Alt+Print" = "spawn noctalia msg screenshot-window"
-"Shift+Print" = "spawn noctalia msg screenshot-annotate"
-
-# ---- 快捷键抑制逃逸/退出/熄屏 ----
-"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+Shift+E" = "session-quit"
-"Ctrl+Alt+Delete" = "session-quit"
-"Mod+Shift+P" = "dpms-off"
+# ==============================================================================
