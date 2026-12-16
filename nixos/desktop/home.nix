@@ -62,6 +62,23 @@ in
   # 启用 xdg 模块：desktopEntries / mimeApps 依赖此项，否则声明会被静默忽略
   xdg.enable = true;
 
+  # --- 本地大模型 llama-server（qwen3.5-9b，user unit） ---
+  # 二进制由 configuration.nix 的 environment.systemPackages 里的 llama-cpp-cuda 提供。
+  # --cache-ram 0 = 禁用 prompt KV 缓存：睡眠时不再留 ~2.7 GB 匿名内存（实测 RSS 3.4 GB → 1.05 GB），
+  # 代价是每次长 prompt 需重新 prefill（48k token 约 17 s）。
+  systemd.user.services.llama-server = {
+    Unit = {
+      Description = "llama-server qwen3.5-9b";
+      After = [ "network.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.llama-cpp-cuda}/bin/llama-server -m %h/models/qwen3.5-9b.gguf -ngl 99 -c 65536 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --alias qwen3.5-9b --jinja --parallel 1 --host 127.0.0.1 --port 8080 --sleep-idle-seconds 900 --cache-ram 0 --presence-penalty 1.5 --temperature 1 --top-k 20 --top-p 0.95 --reasoning-budget 512";
+      Restart = "always";
+      RestartSec = 3;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
   # Luciole 文件管理器（Noctalia 出品，Wayland 原生）：
   # 官方 home 模块会安装程序并把 settings 声明式写到 ~/.config/luciole/config.toml。
   # GUI「设置」的覆盖值写在 settings.toml 并优先；重置该项即可回到这里的声明值。
