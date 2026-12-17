@@ -20,6 +20,24 @@
     enable = true; # 无线 wlan0 走 NM/DHCP（与其它机器一致）
     unmanaged = [ "eno1" ];
   };
+
+  # 无线 ath10k：关闭 802.11 省电（PS）。
+  # 台式机/常电主机上 PS 省的零点几瓦无意义，但射频休眠后要等下次信标才唤醒，
+  # ping 网关会偶发百毫秒尖峰。实测关前 mdev 15.8ms / max 101ms，关后 7.2ms / max 29.8ms。
+  # 与 desktop 的 rtw89 不同，ath10k 没有 disable_ps_mode 这类模块参数
+  # （/sys/module/ath10k_core/parameters 里没有），只能用 iw 在接口 up 后设置；
+  # NM profile 里的 wifi.powersave=2 是手改 nmcli 的、不在声明里，重装/恢复会丢，
+  # 这里用 NM dispatcher hook 在每次 wlp4s0 up 时兜底执行。
+  networking.networkmanager.dispatcherScripts = [
+    {
+      source = pkgs.writeShellScript "nm-wifi-powersave-off" ''
+        # $1=接口名 $2=事件（NM dispatcher 约定）；只处理 wlp4s0 的 up
+        [ "$1" = "wlp4s0" ] && [ "$2" = "up" ] || exit 0
+        ${pkgs.iw}/bin/iw dev wlp4s0 set power_save off
+      '';
+      type = "basic";
+    }
+  ];
   networking.interfaces.eno1.useDHCP = false;
   networking.interfaces.eno1.ipv4.addresses = [
     {
