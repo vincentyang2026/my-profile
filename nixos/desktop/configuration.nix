@@ -84,6 +84,18 @@ in
   # 无线由 NetworkManager/DHCP 管理
   networking.networkmanager.enable = true;
 
+  # rtw89 无线网卡：关闭 802.11 省电（PS）。
+  # 台式机市电供电，PS 省下的 0.2-0.8W 对整机（60-100W）无意义；但射频休眠后要等
+  # 下次信标才唤醒，ping 网关会偶发 10-100ms 尖峰。实测 5G（-58dBm）关 PS 前
+  # mdev 13.8ms / max 75.5ms，关后 mdev 1.18ms / max 9.7ms，0 丢包。
+  # 写在模块参数层是全局兜底：NM 的 wifi.powersave=2 只对 NM 管理的连接生效，
+  # 换 iwd/wpa_supplicant 手工连接就管不到。
+  # 未动 PCIe ASPM（disable_aspm_l1 / l1ss 保持默认 N）：PS 关掉后 mdev 已 1.18ms，
+  # 没必要再动链路层。
+  boot.extraModprobeConfig = ''
+    options rtw89_core disable_ps_mode=1
+  '';
+
   # 有线 enp131s0：固定 10.10.10.2，脱离 NM 管理（NM 继续管无线）
   networking.networkmanager.unmanaged = [ "enp131s0" ];
   networking.interfaces.enp131s0.useDHCP = false;
