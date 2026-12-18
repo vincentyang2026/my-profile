@@ -21,19 +21,30 @@
     unmanaged = [ "eno1" ];
   };
 
-  # 无线 ath10k：关闭 802.11 省电（PS）。
+  # 无线双卡：内置 ath10k（wlp4s0）+ USB MT7921AU（wlp2s0f0u4），均关闭 802.11 省电（PS）。
   # 台式机/常电主机上 PS 省的零点几瓦无意义，但射频休眠后要等下次信标才唤醒，
   # ping 网关会偶发百毫秒尖峰。实测关前 mdev 15.8ms / max 101ms，关后 7.2ms / max 29.8ms。
   # 与 desktop 的 rtw89 不同，ath10k 没有 disable_ps_mode 这类模块参数
   # （/sys/module/ath10k_core/parameters 里没有），只能用 iw 在接口 up 后设置；
   # NM profile 里的 wifi.powersave=2 是手改 nmcli 的、不在声明里，重装/恢复会丢，
-  # 这里用 NM dispatcher hook 在每次 wlp4s0 up 时兜底执行。
+  # 这里用 NM dispatcher hook 在每次接口 up 时兜底执行。
+  #
+  # 双卡现状（2026-12-18）：新卡 MT7921AU 为主出口（NM profile 手设 priority 100 /
+  # route-metric 100 / powersave=2），内置卡 autoconnect=no 作备份（metric 600）。
+  # 这些 profile 存在 /var/lib/NetworkManager，不在 Nix 声明里，重装或重建 profile 会
+  # 回到默认（双卡都连、自动 metric 600/601 → 旧卡优先），届时需手动重设：
+  #   nmcli con mod "HUAWEI-good_5G 1" connection.autoconnect-priority 100 \
+  #     connection.autoconnect-retries 0 ipv4.route-metric 100 ipv6.route-metric 100
+  #   nmcli con mod "HUAWEI-good_5G" connection.autoconnect no \
+  #     connection.autoconnect-priority 0 ipv4.route-metric 600
   networking.networkmanager.dispatcherScripts = [
     {
       source = pkgs.writeShellScript "nm-wifi-powersave-off" ''
-        # $1=接口名 $2=事件（NM dispatcher 约定）；只处理 wlp4s0 的 up
-        [ "$1" = "wlp4s0" ] && [ "$2" = "up" ] || exit 0
-        ${pkgs.iw}/bin/iw dev wlp4s0 set power_save off
+        # $1=接口名 $2=事件（NM dispatcher 约定）；只处理两张无线卡的 up
+        [ "$2" = "up" ] || exit 0
+        case "$1" in
+          wlp4s0|wlp2s0f0u4) ${pkgs.iw}/bin/iw dev "$1" set power_save off ;;
+        esac
       '';
       type = "basic";
     }
