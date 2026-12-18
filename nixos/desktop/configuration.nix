@@ -84,16 +84,19 @@ in
   # 无线由 NetworkManager/DHCP 管理
   networking.networkmanager.enable = true;
 
-  # rtw89 无线网卡：关闭 802.11 省电（PS）。
-  # 台式机市电供电，PS 省下的 0.2-0.8W 对整机（60-100W）无意义；但射频休眠后要等
-  # 下次信标才唤醒，ping 网关会偶发 10-100ms 尖峰。实测 5G（-58dBm）关 PS 前
-  # mdev 13.8ms / max 75.5ms，关后 mdev 1.18ms / max 9.7ms，0 丢包。
-  # 写在模块参数层是全局兜底：NM 的 wifi.powersave=2 只对 NM 管理的连接生效，
-  # 换 iwd/wpa_supplicant 手工连接就管不到。
-  # 未动 PCIe ASPM（disable_aspm_l1 / l1ss 保持默认 N）：PS 关掉后 mdev 已 1.18ms，
-  # 没必要再动链路层。
+  # rtw89 无线网卡（RTL8852BE）三项调优：
+  # 1) 关闭 802.11 省电（PS）。台式机市电供电，PS 省的 0.2-0.8W 对整机无意义；
+  #    射频休眠后要等下次信标才唤醒，ping 网关会偶发 10-100ms 尖峰。写在模块参数
+  #    层是全局兜底（NM 的 wifi.powersave=2 只管 NM 管理的连接）。
+  # 2) 关闭 PCIe ASPM（L1/L1SS）：链路空闲进低功耗态，唤醒延迟导致抖动。2026-12-18
+  #    实测（PS 已关、ASPM 仍开、country 00）：网关 ping avg 44ms / max 206ms、
+  #    公网下载 48-53Mbps、TX PHY 仅 HE-NSS1 34Mbps，故关掉 ASPM。
+  # 3) 监管域 CN：country 00（world）下 5GHz 多信道 PASSIVE-SCAN、功率上限被压，
+  #    设 CN 让 5G 扫描/漫游与功率上限按国内规则正常化。
+  boot.kernelParams = [ "cfg80211.ieee80211_regdom=CN" ];
   boot.extraModprobeConfig = ''
     options rtw89_core disable_ps_mode=1
+    options rtw89_pci disable_aspm_l1=1 disable_aspm_l1ss=1
   '';
 
   # 有线 enp131s0：固定 10.10.10.2，脱离 NM 管理（NM 继续管无线）
