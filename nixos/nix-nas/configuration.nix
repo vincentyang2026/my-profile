@@ -11,7 +11,9 @@
   ############ UEFI + systemd-boot（单 NixOS，无 Windows） ############
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 5; # 与其它 Nix 机器一致：最多保留 5 个启动项
+  boot.loader.systemd-boot.configurationLimit = 3; # 最多保留 3 个启动项
+  # 无线监管域：与 desktop 对齐显式设 CN，避免 world（country 00）对 5GHz 的发射功率/信道限制
+  boot.kernelParams = [ "cfg80211.ieee80211_regdom=CN" ];
 
   ############ 网络 ############
   networking.useDHCP = false; # NM 自管 DHCP，显式关闭全局 dhcpcd 避免双客户端竞态
@@ -94,8 +96,11 @@
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [ 22 ]; # ssh 全源放行（家庭内网可接受；需收紧可按接口/源限定）
-    # NFS 2049 仅经直连有线网卡放行（eno1 为 10.10.10.1↔10.10.10.2 点对点，后端无关写法）
-    interfaces.eno1.allowedTCPPorts = [ 2049 ];
+    # NFS 2049 / NUT upsd 3493 仅经直连有线网卡放行（eno1 为 10.10.10.1↔10.10.10.2 点对点）
+    interfaces.eno1.allowedTCPPorts = [
+      2049
+      3493
+    ];
     # docker 发布端口（immich 2283 等）经 FORWARD 链，默认可从局域网访问——与现状一致；
     # 如需收紧再配 DOCKER-USER 链规则
   };
@@ -239,6 +244,73 @@
     "https://mirrors.ustc.edu.cn/nix-channels/store"
     "https://cache.nixos.org"
   ];
+
+  ############ UPS：山特 TG-BOX 850（USB HID 0463:ffff）→ NUT netserver ############
+  # 实测 USB 描述符：0463:ffff "SANTAK TG-BOX" / EATON，接口类 03(HID) → 驱动必须是
+  # usbhid-ups（Eaton/MGE HID 协议），不是 Megatec 的 nutdrv_qx / blazer_usb。
+  # 本机直连 UPS 作 netserver；desktop(10.10.10.2) 作 netclient 经 3493 口监控。
+  # 断电流程：市电断 → 状态 OB（仅告警）→ 电量/续航到阈值报 LB → upsmon FSD →
+  #           本机与 desktop 各自 shutdown → 关机末尾 ups-killpower 发 killpower。
+  power.ups = {
+    enable = true;
+    mode = "netserver";
+    ups.tgbox = {
+      driver = "usbhid-ups";
+      port = "auto";
+      description = "SANTAK TG-BOX 850 (850VA/510W)";
+      directives = [
+        "pollinterval = 5" # 断电后最迟 5s 内反映到 ups.status
+        "offdelay = 60" # killpower 后等 60s 再切输出，给关机收尾留时间
+        "ondelay = 70" # 必须 > offdelay
+        "lowbatt = 60" # battery.charge.low = 60%
+        "ignorelb" # 用软件阈值判 LB，忽略 UPS 固件过晚的 LB 位
+        "override.battery.runtime.low = 120" # 剩余续航 ≤120s 也判 LB（默认 600s 太早）
+        "allow_killpower" # 解锁 driver.killpower；不解锁 upsdrvctl shutdown 会被拒
+        "sdcommands = shutdown.stayoff" # 2026-12-21 两次实测: stayoff 与 load.off.delay 均被固件当 return(报成功但来电即恢复输出); 选 stayoff 以用回 offdelay=60 的断电缓冲
+      ];
+    };
+    upsd.listen = [
+      { address = "127.0.0.1"; port = 3493; }
+      { address = "10.10.10.1"; port = 3493; } # 仅直连有线网段（防火墙只放行 eno1）
+    ];
+    users = {
+      upsmon = {
+        passwordFile = "/etc/nut-secret/upsmon.pass";
+        upsmon = "primary";
+      };
+      desktop = {
+        passwordFile = "/etc/nut-secret/desktop.pass";
+        upsmon = "secondary"; # netclient 侧只能发 FSD
+      };
+    };
+    upsmon.monitor.tgbox = {
+      # 必须写 127.0.0.1：upsd 只 LISTEN 127.0.0.1，localhost 可能先解析成 ::1 导致连不上
+      system = "tgbox@127.0.0.1";
+      powerValue = 1;
+      user = "upsmon";
+      passwordFile = "/etc/nut-secret/upsmon.pass";
+      type = "primary";
+    };
+    # 后备时间短（450W 约 4 分钟）：FSD 后立即关机，不再等 FINALDELAY
+    upsmon.settings = {
+      FINALDELAY = 0;
+      POLLFREQ = 5;
+      POLLFREQALERT = 5;
+    };
+  };
+  # 关机时 usbhid-ups 收到 SIGTERM 会卡住 -> systemd 默认等 90s 才 SIGKILL;
+  # 实测 ups-killpower 会另行拉起驱动进程, 强杀无害. 2026-12-21 演练: NAS 关机 96s -> ~20s
+  systemd.services.upsdrv.serviceConfig.TimeoutStopSec = 15;
+  # 密码文件不在 Nix 声明内，需手工创建（NixOS 重装/恢复后同样要重建）：
+  #   sudo install -d -m 700 /etc/nut-secret
+  #   printf %s 'PRIMARY-PASS' | sudo tee /etc/nut-secret/upsmon.pass >/dev/null
+  #   printf %s 'DESKTOP-PASS' | sudo tee /etc/nut-secret/desktop.pass >/dev/null
+  #   sudo chmod 400 /etc/nut-secret/*.pass
+  #
+  # 2026-12-21 实测：upscmd -l 支持 shutdown.stayoff / shutdown.return / load.off / load.on，
+  # 故用 sdcommands = shutdown.stayoff 走"关断后不恢复"路径（市电回来 UPS 仍无输出，
+  # 人工按电源键 1 秒才恢复）。同时必须 allow_killpower，否则 shutdown 命令被驱动拒绝。
+  # 仍建议保留主板 BIOS：Restore on AC Power Loss = Power Off，避免人工按键瞬间主机自启。
 
   ############ 用户 ############
   # fish：与 PC 三机一致（灰字自动建议/智能 Tab 补全/语法高亮）

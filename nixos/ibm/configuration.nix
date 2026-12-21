@@ -31,7 +31,7 @@
   ############ UEFI + systemd-boot ############
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 5;
+  boot.loader.systemd-boot.configurationLimit = 3; # 最多保留 3 个启动项
   boot.loader.systemd-boot.consoleMode = "0"; # 0 / 1 / 2 / auto / max / keep
 
   ############ zram ############

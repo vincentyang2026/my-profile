@@ -56,7 +56,7 @@ in
   # UEFI + systemd-boot（Windows 双系统共存；p5 作 NixOS 的 ESP，不碰 p1）
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 5; # 最多保留 5 个启动项
+  boot.loader.systemd-boot.configurationLimit = 3; # 最多保留 3 个启动项
 
   # ===========================================================================
   # 2. 硬件与显卡
@@ -433,6 +433,30 @@ in
   #    OLLAMA_NOPRUNE = "1";
   #  };
   #};
+
+  # --- 11.3 UPS：netclient，监控 NAS 上的 tgbox（山特 TG-BOX 850） ---
+  # UPS 的 USB 通讯口接在 NAS（10.10.10.1，netserver + usbhid-ups）；本机不接 USB，
+  # 只跑 upsmon 经 3493 读取状态。NAS 判定断电（FSD）时通知本机一并关机。
+  # 注意：NAS 每天 23:00 自动 suspend 后 upsd 下线，本机届时会 NOCOMM，属预期。
+  power.ups = {
+    enable = true;
+    mode = "netclient"; # 只起 upsmon，不跑驱动与 upsd
+    upsmon.monitor.tgbox = {
+      system = "tgbox@10.10.10.1";
+      powerValue = 1;
+      user = "desktop";
+      passwordFile = "/etc/nut-secret/desktop.pass";
+      type = "secondary"; # 非主控节点，只接收 FSD
+    };
+    upsmon.settings = {
+      FINALDELAY = 0;
+      NOCOMMWARNTIME = 600; # NAS 夜间 suspend 期间失联，不必频繁告警
+    };
+  };
+  # 密码文件需手工创建（内容与 NAS 侧 users.desktop 的密码一致）：
+  #   sudo install -d -m 700 /etc/nut-secret
+  #   printf %s 'DESKTOP-PASS' | sudo tee /etc/nut-secret/desktop.pass >/dev/null
+  #   sudo chmod 400 /etc/nut-secret/desktop.pass
 
   # ===========================================================================
   # 12. stateVersion
