@@ -570,7 +570,7 @@ binds {
     Mod+Ctrl+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
 
-    Mod+F hotkey-overlay-title="Open File Manager: thunar" { spawn "thunar"; }
+    Mod+F hotkey-overlay-title="Open File Manager: luciole" { spawn "luciole"; }
     Mod+Shift+F { fullscreen-window; }
 
     // While maximize-column leaves gaps and borders around the window,

@@ -3,7 +3,6 @@
 #   - default.custom.yaml 启用 schema：wubi_pinyin（五笔拼音混输）+ luna_pinyin（朙月拼音）；方案文件由 fcitx5-rime 自带的 rime-data 提供（26.05+ 含 rime-wubi），无需手动铺设
 #   - niri 会话配置（niri/ 目录）
 #   - Helix 编辑器配置 + 文件管理器双击打开文本/代码文件的 MIME 关联
-#   - Thunar 右键「unar 解压到此处」自定义动作（uca.xml，中文零乱码解压）
 # Rime 自己运行时写入的 build/、userdb/、user.yaml 不在此管理，互不冲突。
 # 注意：本文件引用 ./niri/ 相对路径，必须保持在仓库根目录。
 { pkgs, luciole, ... }:
@@ -141,53 +140,6 @@ in
   # umbriel + noctalia 会话集成：壳由 umbriel 的 [general].autostart 拉起
   # （对应 niri 侧的 spawn-at-startup；noctalia 包本身不带 systemd 用户单元）
   xdg.configFile."umbriel/config.toml".source = ./umbriel/config.toml;
-
-  # Thunar「在此处打开终端」的首选终端设置。
-  # 系统未装 xfce4-settings，exo 4.20 走回退模式：
-  # TerminalEmulator 的值按 PATH 中的可执行程序名查找，故写二进制名而非 .desktop 文件。
-  xdg.configFile."xfce4/helpers.rc".text = ''
-    [Default]
-    TerminalEmulator=alacritty
-  '';
-
-  # Thunar 右键自定义动作（声明式，GUI 增删改会写失败，改这里）：
-  # 1)「unar 解压到此处」：unar 自动识别 GBK/UTF-8 文件名，解 Windows zip 零乱码。
-  # 2)「在此处打开终端」：Thunar 4.20 上游移除了内置右键项（改做 F4 内嵌终端面板），
-  #    故用 terminal-here 脚本补回；helpers.rc 仅保留给其他 Xfce 组件使用。
-  # 注意：声明后本文件为只读，Thunar GUI「配置自定义动作」的增删改会写失败。
-  xdg.configFile."Thunar/uca.xml".text = ''
-    <?xml version="1.0" encoding="UTF-8"?>
-    <actions>
-      <action>
-        <name>unar 解压到此处</name>
-        <icon>package-x-generic</icon>
-        <unique-id>1734900000000</unique-id>
-        <command>unar %F</command>
-        <description>自动识别中文编码，零乱码解压</description>
-        <patterns>*.zip;*.rar;*.7z;*.tar.gz;*.tgz;*.tar.zst;*.tar.bz2;*.tar.xz</patterns>
-        <directories/>
-        <audio-files/>
-        <image-files/>
-        <other-files/>
-        <text-files/>
-        <video-files/>
-      </action>
-      <action>
-        <name>在此处打开终端</name>
-        <icon>utilities-terminal</icon>
-        <unique-id>1734900000002</unique-id>
-        <command>terminal-here %d %F</command>
-        <description>用 alacritty 打开终端（空白处=当前目录，右键目录=该目录）</description>
-        <patterns>*</patterns>
-        <directories/>
-        <audio-files/>
-        <image-files/>
-        <other-files/>
-        <text-files/>
-        <video-files/>
-      </action>
-    </actions>
-  '';
 
   # 文件管理器双击文本/代码文件时，在 Alacritty 里运行 Helix 打开。
   # Helix 是终端编辑器，不能直接作为 GUI 程序启动，须经终端；

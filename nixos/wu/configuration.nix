@@ -196,27 +196,10 @@
     unar # 解压：自动识别 Windows zip 的 GBK 文件名，零乱码（含 RAR 支持）
     p7zip # .7z 格式命令行
     zstd # 本地备份打包（tar -I zstd）
-
-    # --- Thunar 右键动作后端（与 home.nix 的 uca.xml 配套） ---
-    (writeShellScriptBin "terminal-here" ''
-      # Thunar「在此处打开终端」（Thunar 4.20 已移除内置项，改由 uca.xml 动作承担）：
-      # $1 = %d（首文件目录 / 空白处右键时为当前目录），$2... = %F（选中文件）
-      target=$1
-      if [ $# -ge 2 ] && [ -d "$2" ]; then target=$2; fi   # 右键目录时打开该目录本身
-      exec alacritty --working-directory "$target"
-    '')
   ];
 
-  # 文件管理器：Thunar + U 盘/可移动设备支持
-  programs.thunar.enable = true;
-  programs.thunar.plugins = with pkgs; [
-    thunar-volman # 可移动设备自动管理（插入 U 盘时挂载/弹出）
-    # thunar-archive-plugin 已移除（2026-11-25）：其右键功能依赖 .tap wrapper，官方仅带
-    # ark/engrampa/file-roller/peazip，xarchiver/file-roller 方案要么不支持要么多拖 943MB 依赖。
-    # 压缩走 Luciole 内置 Compress，解压 unar（Thunar uca.xml + Luciole Scripts），零额外依赖。
-  ];
-  services.gvfs.enable = true; # 回收站、挂载集成（Thunar 依赖）
-  services.tumbler.enable = true; # 缩略图服务
+  # 文件管理器使用 Luciole（见 home.nix 的 programs.luciole）
+  services.gvfs.enable = true; # 回收站、挂载集成（GTK 应用依赖）
   services.udisks2.enable = true; # 磁盘/U 盘挂载后端
 
   # ===========================================================================
