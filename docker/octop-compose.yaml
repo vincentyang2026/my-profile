@@ -1,9 +1,9 @@
 services:
   octop:
-    # 1.0.3b8 = harness 1.0.13 + memory 1.0.7：带 checkpoint 自动保留、VACUUM 开关与 octop doctor db。
+    # 1.0.3b14 = harness 1.0.16 + memory 1.0.9：带 checkpoint 自动保留、VACUUM 开关与 octop doctor db。
     # tag+digest 双锁：tag 便于人读，digest 保证与备份 manifest 的 octop_version/schema 严格对应。
     # 以后升级只改这一行；升级前先做 Dashboard 全量备份。
-    image: ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b8@sha256:82ebafa7b9ed67a97fa83c76f2fa94668c07062d5a1606f0550ae45f3da338e8
+    image: ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b14@sha256:e2412efa6bfc2cbe8a080af23bfb0c341aa9ca699693657f04e66f4882e21a4b
     container_name: octop
     restart: unless-stopped
     environment:
