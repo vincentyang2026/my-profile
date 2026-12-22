@@ -184,6 +184,31 @@
     };
   };
 
+  ############ 规避 UPS USB 与 suspend 的冲突（2026-12-22） ############
+  # 2026-12-21 23:00 首次上线 NUT 后挂死：xhci 0d:00.3（UPS SANTAK TG-BOX 所在
+  # USB 控制器，3-2）hcd_pci_suspend 返回 -EBUSY(-16) → 挂起中止 → 已挂起的
+  # 无线网卡 mt7921u 恢复超时 -110 → systemd 回退 s2idle 时卡死，只能断电。
+  # 处理：suspend 前停 usbhid-ups、临时关闭该控制器 wakeup 位（去掉 -EBUSY 路径），
+  # 唤醒后恢复 wakeup 并重新拉起 upsdrv。关机流程不走 systemd-sleep，不受影响。
+  environment.etc."systemd/system-sleep/50-ups-usb.sh" = {
+    mode = "0755";
+    text = ''
+      #!/bin/sh
+      PATH=/run/current-system/sw/bin:/run/wrappers/bin:/bin:/usr/bin
+      HCD=/sys/bus/pci/devices/0000:0d:00.3/power/wakeup
+      case "$1" in
+        pre)
+          systemctl stop upsdrv.service || true
+          [ -w "$HCD" ] && echo disabled > "$HCD" || true
+          ;;
+        post)
+          [ -w "$HCD" ] && echo enabled > "$HCD" || true
+          systemctl start upsdrv.service || true
+          ;;
+      esac
+    '';
+  };
+
   ############ 每天 10:00 拉取 obsidian 库（desktop → NAS 数据盘） ############
   systemd.services.obsidian-pull = {
     description = "Pull obsidian-vault from desktop";
